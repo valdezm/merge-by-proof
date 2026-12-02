@@ -22,10 +22,15 @@ stdin, the answer read from stdout.
 Dafny 4.11 must be on PATH for the checker's verdicts to appear. Without it the replay still
 runs, and the hooks report each module as "not checked here". `--check` needs Dafny unless
 `--no-checker` is given, in which case it checks the hook decisions and the finished files.
+
+With Dafny, `--check` also requires demo/session.json and demo/TRANSCRIPT.md to be exactly
+what this run produced. Two runs with the same Dafny give the same session, counterexamples
+included, so those two files can be checked instead of trusted.
 """
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -84,6 +89,9 @@ class Replay:
         self.env = dict(os.environ)
         self.env.pop("MBP_ROOT", None)
         self.env["CLAUDE_PROJECT_DIR"] = self.root
+        # Commits in the demo repository get a fixed date, so their ids depend only on what is
+        # committed and two runs of the replay print the same ledgers.
+        self.env["GIT_AUTHOR_DATE"] = self.env["GIT_COMMITTER_DATE"] = "2026-01-01T00:00:00+0000"
         # A plugin's bin/ directory is on the Bash tool's PATH. Do the same here.
         self.env["PATH"] = os.path.dirname(MBP) + os.pathsep + self.env.get("PATH", "")
         self.session = "demo"
@@ -615,6 +623,31 @@ class Replay:
                     problems.append("in demo/todo-app but not built by the replay: " + rel)
         return problems
 
+    def same_session_as(self, demo: str):
+        """Differences between this run and the one captured in demo/session.json and
+        demo/TRANSCRIPT.md. Only meaningful with the Dafny version that capture used."""
+        session, transcript = os.path.join(demo, "session.json"), os.path.join(demo, "TRANSCRIPT.md")
+        if not (os.path.exists(session) and os.path.exists(transcript)):
+            return []
+        with open(session, encoding="utf-8") as fh:
+            captured = json.load(fh)
+        used = next((m.group(1) for m in (re.search(r"Dafny (\d[\d.]*\d) is installed", e["text"])
+                                          for e in captured if e["kind"] == "note") if m), None)
+        if used != self.dafny_version:
+            print("\nThe transcript was captured with Dafny %s and this is %s, so the two were not compared."
+                  % (used, self.dafny_version))
+            return []
+        problems = []
+        if captured != self.events:
+            problems.append("demo/session.json is not what this replay produced")
+        with open(transcript, encoding="utf-8") as fh:
+            if fh.read() != self.markdown():
+                problems.append("demo/TRANSCRIPT.md is not what this replay produced")
+        if problems:
+            problems.append("to refresh both: python3 demo/replay.py --events demo/session.json "
+                            "--markdown demo/TRANSCRIPT.md")
+        return problems
+
     def cleanup(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
@@ -648,6 +681,8 @@ def main() -> int:
                 problems.append("--check needs dafny on PATH (--no-checker checks only the hooks)")
             if os.path.isdir(committed):
                 problems += replay.same_as(committed)
+            if replay.dafny:
+                problems += replay.same_session_as(os.path.join(REPO, "demo"))
         print("\n" + "=" * WIDTH)
         if problems:
             print("The replay did not go as scripted:")

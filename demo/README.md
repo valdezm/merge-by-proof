@@ -53,19 +53,22 @@ how a model behaves, and it has not been run inside a live Claude Code session.
 With Dafny 4.11 installed:
 
     cd demo/todo-app
-    dafny run --build build/todo app/Main.dfy -- add "buy milk" add "call mum" remove 0 add "water plants" toggle 1
+    dafny run --build build/todo app/Main.dfy -- add "buy milk" add "call mum" remove 0 add "   " add "water plants" toggle 1
 
-prints
+printed this in the captured run:
 
+    Dafny program verifier finished with 3 verified, 0 errors
     [x] 1  call mum
     [ ] 2  water plants
 
 The new todo gets id 2. Id 0 is retired for good, which is what the specification was written
-to guarantee.
+to guarantee, and the title of three spaces is refused. The first line is Dafny checking
+`app/Main.dfy` for things like an index out of range. It has no specification to hold it to.
 
-`mbp verify` works from inside `demo/todo-app`. `mbp ledger` compares against a base branch,
-so it needs the project to be a repository of its own: copy the directory out and run
-`git init` there, or run the replay, which does exactly that.
+From a plain shell inside `demo/todo-app`, `mbp verify` and `mbp readback` use that project's
+own `mbp.json`. `mbp ledger` compares against a base branch, so it needs the project to be a
+repository of its own: copy the directory out and run `git init` there, or run the replay,
+which does exactly that.
 
 ## How it is checked
 

@@ -17,18 +17,24 @@ jobs:
           echo "a46a9ff7cdd720f7955854c78e95df13f4cfe6b80691b05f8654fe19e8267179  /tmp/dafny.zip" | sha256sum --check --quiet
           unzip -q /tmp/dafny.zip -d "$HOME/tools"
           echo "$HOME/tools/dafny" >> "$GITHUB_PATH"
-      - name: Replay the demo
+      - name: Replay the demo, capture it, then check a second run against the capture
         run: |
           mkdir -p probe-out
-          python3 demo/replay.py --check --events probe-out/events.json --markdown probe-out/demo.md > probe-out/replay.txt 2>&1; echo "[exit=$?]" >> probe-out/replay.txt
-          tail -6 probe-out/replay.txt
-          dafny --version > probe-out/dafny-version.txt 2>&1 || true
+          python3 demo/replay.py --events probe-out/events.json --markdown probe-out/demo.md > probe-out/replay.txt 2>&1; echo "[exit=$?]" >> probe-out/replay.txt
+          cp probe-out/events.json demo/session.json
+          cp probe-out/demo.md demo/TRANSCRIPT.md
+          python3 demo/replay.py --check > probe-out/replay-check.txt 2>&1; echo "[exit=$?]" >> probe-out/replay-check.txt
+          tail -4 probe-out/replay-check.txt
+          git checkout -- demo/session.json demo/TRANSCRIPT.md
+          python3 demo/replay.py --check > probe-out/replay-stale.txt 2>&1; echo "[exit=$?]" >> probe-out/replay-stale.txt
+          tail -6 probe-out/replay-stale.txt
       - name: Unit tests
         if: always()
         run: |
+          cp probe-out/events.json demo/session.json
+          cp probe-out/demo.md demo/TRANSCRIPT.md
           python3 -W error::ResourceWarning -m unittest discover -s tests -v > probe-out/unittest.txt 2>&1; echo "[exit=$?]" >> probe-out/unittest.txt
-          python3 -c "import PIL; print('PIL', PIL.__version__)" > probe-out/pil.txt 2>&1 || true
-          fc-list | grep -ci dejavu >> probe-out/pil.txt 2>&1 || true
+          git checkout -- demo/session.json demo/TRANSCRIPT.md
       - name: Commit outputs
         if: always()
         run: |
