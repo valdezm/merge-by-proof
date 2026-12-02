@@ -52,7 +52,7 @@ jobs:
           MBP_BASE_REF: ${{ (github.event_name == 'push' && github.ref_name == github.event.repository.default_branch) && github.event.before || '' }}
 
       - name: The checks reject every way of cheating we know
-        run: python3 tests/negative/run.py
+        run: python3 tests/negative/run.py --show
 
       - name: Exercises fail until solved, as they should
         run: |

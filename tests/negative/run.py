@@ -133,12 +133,21 @@ CASES = [
 ]
 
 
+# With --show, print the full explanation for these cases.
+SHOW = {
+    "Dafny: ship an order that was never paid",
+    "Dafny: drop a loop invariant",
+    "Lean: ship an order that was never paid",
+    "Tests: ship an order that was never paid",
+}
+
+
 def ignore(directory, names):
     return [n for n in names if n in (".git", ".mbp", ".lake", "__pycache__")]
 
 
 def main() -> int:
-    only = sys.argv[1:]
+    only = [a for a in sys.argv[1:] if not a.startswith("--")]
     env = dict(os.environ)
     env.pop("CLAUDE_PROJECT_DIR", None)
     missed = 0
@@ -164,6 +173,11 @@ def main() -> int:
             kinds = {f["kind"] for f in result["failures"]}
             if result["status"] == "failed" and kinds & expected:
                 print("caught  %-62s %s" % (description, ", ".join(sorted(kinds))))
+                if description in SHOW and "--show" in sys.argv:
+                    # Print what an engineer would see, so the explainer is exercised on real output.
+                    shown = subprocess.run([sys.executable, MBP, "explain", module], cwd=work, env=env,
+                                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                    print("\n----- mbp explain %s -----\n%s\n----- end -----\n" % (module, shown.stdout.rstrip()))
             elif result["status"] == "failed":
                 print("WRONG   %s\n        rejected, but as %s; expected one of %s" % (
                     description, sorted(kinds), sorted(expected)))
