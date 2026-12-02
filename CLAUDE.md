@@ -11,6 +11,8 @@ enforce them.
 - `examples/dafny/`, `examples/lean/`, `examples/property/` are the worked examples.
 - `tests/` holds the toolkit's unit tests and `tests/negative/run.py`, the mutation tests.
 - `docs/` explains the model and the workflow.
+- `demo/` is the todo-app walkthrough: `replay.py` plays a scripted session through the real
+  hooks, `stages/` holds the files it writes, `todo-app/` is the project it ends with.
 
 ## Commands
 
@@ -20,6 +22,7 @@ enforce them.
     plugin/bin/mbp explain [module]
     plugin/bin/mbp ledger
     python3 tests/negative/run.py                  # needs dafny, lake and node
+    python3 demo/replay.py --check                 # needs dafny; add --no-checker without it
 
 ## Rules specific to this repository
 
@@ -36,3 +39,9 @@ enforce them.
   Changing either is a change to what "verified" means here.
 - If `dafny` or `lake` is not installed where you are running, `mbp verify` reports modules as
   not checked. Say so. Do not describe them as verified; CI is the authority.
+- `demo/TRANSCRIPT.md` and `demo/session.json` are output captured from a run of
+  `demo/replay.py` with Dafny. Never edit them by hand: change the script or the stages, run
+  the replay where Dafny is installed, and commit what it writes. `demo/todo-app/` is written
+  by `replay.py --export` in the same way.
+- The demo's specification files are not listed in `mbp.json`, so the hooks do not guard them.
+  The rule above still applies to them.

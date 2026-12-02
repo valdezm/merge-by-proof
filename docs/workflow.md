@@ -1,6 +1,8 @@
 # A change, from request to merge
 
 What each party does at each step, and which part of the toolkit is involved.
+[The demo](../demo/README.md) plays these steps out on a todo app, with the real output of
+each hook and of the checker.
 
 ## 1. The engineer says what they want
 

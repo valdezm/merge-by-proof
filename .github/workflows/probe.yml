@@ -25,7 +25,10 @@ jobs:
           dafny --version > probe-out/dafny-version.txt 2>&1 || true
       - name: Unit tests
         if: always()
-        run: python3 -W error::ResourceWarning -m unittest discover -s tests > probe-out/unittest.txt 2>&1; echo "[exit=$?]" >> probe-out/unittest.txt
+        run: |
+          python3 -W error::ResourceWarning -m unittest discover -s tests -v > probe-out/unittest.txt 2>&1; echo "[exit=$?]" >> probe-out/unittest.txt
+          python3 -c "import PIL; print('PIL', PIL.__version__)" > probe-out/pil.txt 2>&1 || true
+          fc-list | grep -ci dejavu >> probe-out/pil.txt 2>&1 || true
       - name: Commit outputs
         if: always()
         run: |
