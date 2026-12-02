@@ -3,13 +3,93 @@
 Code merges because a checker proves it meets a specification, not because someone read the
 diff. What a person reviews is the specification: a few lines saying what the code must do.
 
-This repository is a working toolkit for developing that way with a coding agent such as
-Claude Code, and for teaching engineers to do it:
+[![Watch the demo: an engineer and an agent build a todo app. 4 minutes 39 seconds, no sound.](demo/video/poster.png)](demo/video/merge-by-proof-todo-demo.mp4)
+
+Click the picture to open the demo video: 4 minutes 39 seconds, no sound.
+[What it shows](#the-demo) is further down.
+
+## What this project is
+
+merge-by-proof is a way of working with a coding agent, and the tools to work that way.
+
+**The problem.** An agent writes code faster than people can review it, and a reviewer who
+reads a diff still cannot be sure it is right.
+
+**The answer here.** Move the human effort from reading code to saying what the code must do.
+
+- The **engineer** owns a specification: a short formal statement of what a module must do
+  and must never do. The agent helps write it, by interviewing the engineer in their own
+  words and reading the result back in plain language.
+- The **agent** writes the code, and a proof that the code meets the specification.
+- A **checker**, Dafny or Lean, accepts the proof or rejects it.
+
+Hooks in Claude Code keep those roles apart. The agent cannot change a specification without
+the engineer's approval, cannot assume what it was asked to prove, and cannot end its turn on
+work the checker has not accepted.
+
+**What you get.** A change that touches only the implementation of a proved module can merge
+without anyone reading it, because the proof covers it. A change to a specification still
+needs a person, and what they read is a few lines of specification, not the code. A trust
+ledger says which of the two each change is. The pull request does not disappear. It shrinks
+to the part a tool cannot check.
+
+**It is also for teaching.** Most engineers have never written a loop invariant. The plugin
+asks its questions in your vocabulary, explains a failed proof as a story you can follow, and
+has exercises where the agent coaches and does not answer.
+
+**What is in this repository:**
 
 - a **Claude Code plugin** (hooks, skills and a small CLI called `mbp`);
 - **verified examples** in Dafny and Lean, plus the same specification as property tests;
 - **exercises** that teach loop invariants, with the agent coaching instead of answering;
-- a **CI action** that reports, for each change, whether the proofs cover it.
+- a **CI action** that reports, for each change, whether the proofs cover it;
+- a **demo**: a todo app built in a replayed session, with a video and a full transcript.
+
+It is a working toolkit with small examples, checked in CI. It is not a product, and it does
+not make a wrong specification right. See
+[what this does not give you](#what-this-does-not-give-you) and [the status](#status).
+
+## The demo
+
+An engineer and an agent build a small todo app, from the first question to a program that
+runs. Four changes are merged. A person reviews three of them and never reads the reducer.
+
+| | |
+|---|---|
+| Watch | [demo/video/merge-by-proof-todo-demo.mp4](demo/video/merge-by-proof-todo-demo.mp4): 4:39, 1080p, no sound |
+| Read | [demo/TRANSCRIPT.md](demo/TRANSCRIPT.md): the whole session as text |
+| Replay | `python3 demo/replay.py` |
+| Run the result | [demo/todo-app](demo/todo-app): the proved core and its command line |
+| How it was made and checked | [demo/README.md](demo/README.md) |
+
+What it shows:
+
+1. The agent interviews the engineer and writes the specification. A hook asks the engineer
+   to approve it.
+2. The agent's first reducer reuses an id after a delete. The checker rejects it.
+3. Three shortcuts are stopped. An `{:axiom}` is denied, a weaker specification is declined,
+   and the turn cannot end while the module fails.
+4. The readback surfaces a surprise: a title of only spaces is accepted. The engineer changes
+   the specification.
+5. A tidy-up of the reducer merges with no review. The ledger says eligible.
+6. A command line is added and run. No proof covers it, so the ledger sends that one file to
+   a person.
+
+<p>
+  <img src="demo/video/stills/check-failed.png" width="49%" alt="A frame of the video: the checker rejects the first reducer, and the report names the clause of the specification it breaks.">
+  <img src="demo/video/stills/eligible.png" width="49%" alt="A frame of the video: the ledger says eligible, and the engineer merges without reading the diff.">
+</p>
+
+Left: step 2, the check fails and the report names the clause the code breaks. Right: step
+5, the ledger says eligible.
+
+What is real:
+
+- The dialogue is scripted. No language model takes part.
+- Every hook decision, Dafny result, ledger and line of program output is real.
+  `demo/replay.py` drives the plugin's hook handlers the way Claude Code does, against Dafny
+  4.11.0. The session was captured in GitHub Actions, and a second run reproduced it exactly.
+- It has not been run inside a live Claude Code session. See [the status](#status).
 
 ## The idea
 
@@ -75,10 +155,8 @@ The order lifecycle is written on every rung so you can compare line for line:
 
 ## Try it
 
-**Watch a session.** In [the demo](demo/README.md) an engineer and an agent build a todo
-app: the interview, a first attempt the checker rejects, three shortcuts the hooks stop, a
-specification change, and a merge nobody reviews. [The transcript](demo/TRANSCRIPT.md) is
-the whole session, and `python3 demo/replay.py` plays it again.
+**Watch the demo** [above](#the-demo), or replay it with `python3 demo/replay.py`. The
+replay needs only Python and git. With Dafny installed it also shows the checker's verdicts.
 
 **Use the plugin** in Claude Code:
 
@@ -172,15 +250,35 @@ Run `/hooks` after installing to confirm they are registered, and see
 [docs/claude-code.md](docs/claude-code.md).
 
 The [todo-app demo](demo/README.md) is driven the same way. Its replay passed with Dafny
-4.11.0 on a CI runner on 2 December 2026. On every push the tests replay it without a
-checker, which covers the hook decisions and none of the proofs. Running it with Dafny is
-not yet a CI step.
+4.11.0 on a GitHub Actions runner on 2 December 2026, and a second run produced the same
+session, the solver's counterexamples included. The video is drawn from that session:
+[demo/video/rendered.json](demo/video/rendered.json) records the hashes of the session and
+the script it came from, and the tests compare the record with the files.
+
+Open items:
+
+- **The demo with Dafny in CI.** On every push the tests replay the demo without a checker,
+  which covers the hook decisions and none of the proofs. Replaying it with Dafny is one CI
+  step, written out in [demo/README.md](demo/README.md). It edits `.github/workflows/`, which
+  this repository treats as specification, so it waits for the owner.
+- **A live session.** The hooks have not been observed firing inside Claude Code, as said
+  above.
+- **The pull request comment.** The CI step that posts the ledger on a pull request has not
+  run, because no pull request has been opened here yet.
+- **No `main` branch.** Everything is on `claude/merge-by-proof-toolkit`, which is the
+  default branch. `mbp.json` names `origin/main` as the base to compare with, so until `main`
+  exists a ledger run on a laptop finds no base and counts every file as new. CI on the
+  default branch is not affected: it compares each push with the commit before it.
+- **A leftover branch.** `claude/ci-probe` was used to capture the demo in GitHub Actions. It
+  is safe to delete.
+- **No licence.** The repository has no LICENSE file yet.
 
 ## Documents
 
 - [docs/model.md](docs/model.md): the formal model, and where the analogy stops
 - [docs/workflow.md](docs/workflow.md): a change from request to merge
-- [demo/README.md](demo/README.md): that workflow played out on a todo app, with a transcript
+- [demo/README.md](demo/README.md): that workflow played out on a todo app, with a video
+  and a transcript
 - [docs/failures.md](docs/failures.md): three real failures and how to read them
 - [docs/claude-code.md](docs/claude-code.md): plugin, hooks, Code Mode
 - [docs/configuration.md](docs/configuration.md): `mbp.json` and the CLI

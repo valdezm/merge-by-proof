@@ -1,5 +1,7 @@
 """The todo-app demo, without a checker: the hooks decide as its script expects, the project it
-builds is the one committed under demo/todo-app, and the committed transcript is a run of it."""
+builds is the one committed under demo/todo-app, the committed transcript is a run of it, and
+the committed video was drawn from that transcript."""
+import hashlib
 import importlib.util
 import json
 import os
@@ -18,6 +20,11 @@ REPLAY = os.path.join(DEMO, "replay.py")
 def load(path):
     with open(path, encoding="utf-8") as fh:
         return json.load(fh)
+
+
+def sha256(path):
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
 
 
 class DemoReplay(unittest.TestCase):
@@ -71,6 +78,17 @@ class DemoReplay(unittest.TestCase):
         for e in self.captured:
             if e["kind"] in ("say", "heading"):
                 self.assertIn(e["text"], transcript)
+
+    def test_the_published_video_was_drawn_from_this_session_by_this_script(self):
+        video = os.path.join(DEMO, "video")
+        record = load(os.path.join(video, "rendered.json"))
+        self.assertEqual(record["session_sha256"], sha256(os.path.join(DEMO, "session.json")),
+                         "demo/session.json changed after the video was made: run make_video.py --publish")
+        self.assertEqual(record["script_sha256"], sha256(os.path.join(video, "make_video.py")),
+                         "make_video.py changed after the video was made: run it with --publish")
+        self.assertIn("merge-by-proof-todo-demo.mp4", record["files"])
+        for name, digest in record["files"].items():
+            self.assertEqual(digest, sha256(os.path.join(video, name)), name)
 
     def test_the_video_script_still_fits_the_session(self):
         if importlib.util.find_spec("PIL") is None:

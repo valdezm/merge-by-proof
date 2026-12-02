@@ -12,7 +12,8 @@ enforce them.
 - `tests/` holds the toolkit's unit tests and `tests/negative/run.py`, the mutation tests.
 - `docs/` explains the model and the workflow.
 - `demo/` is the todo-app walkthrough: `replay.py` plays a scripted session through the real
-  hooks, `stages/` holds the files it writes, `todo-app/` is the project it ends with.
+  hooks, `stages/` holds the files it writes, `todo-app/` is the project it ends with, and
+  `video/` holds the video of the session and the script that draws it.
 
 ## Commands
 
@@ -45,6 +46,10 @@ enforce them.
   `python3 demo/replay.py --events demo/session.json --markdown demo/TRANSCRIPT.md` and commit
   what it writes. `demo/todo-app/` is written by `replay.py --export` in the same way.
   `replay.py --check` fails if any of the three is out of date.
+- The video, `poster.png`, `stills/` and `rendered.json` under `demo/video/` are written by
+  `python3 demo/video/make_video.py --publish` (needs Pillow, ffmpeg, and the Inter and
+  JetBrains Mono fonts). Run it again whenever `demo/session.json` or `make_video.py` changes
+  and commit everything it writes together: the tests compare `rendered.json` with the files.
 - The demo's specification files (`demo/stages/` and `demo/todo-app/`) are not listed in
   `mbp.json`, so the hooks do not guard them. The first rule in this list applies to them
   all the same.

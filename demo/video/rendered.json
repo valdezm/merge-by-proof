@@ -1,0 +1,31 @@
+{
+  "made_by": "python3 demo/video/make_video.py --publish",
+  "length": "4:39",
+  "frames": 8378,
+  "width": 1920,
+  "height": 1080,
+  "frames_per_second": 30,
+  "sound": false,
+  "session_sha256": "2aa33dd3146eae72347bc25c1c1d27455aa98a06e18b5787bf6e00a542132959",
+  "script_sha256": "bd57b0389c9ea835a2b9ac4dd4f01fdcfdd363009c097200197ea679c94b6359",
+  "files": {
+    "merge-by-proof-todo-demo.mp4": "b234eb420f77082d3f72bcd34dba4087269accf1e7e9b4e72c0e9ea216bb1e2b",
+    "poster.png": "d5702835ddd45e4818a651e863274326884ae8d169b8c0982ec6633590bfa7f6",
+    "stills/asks-the-engineer.png": "eed8606bef18675bc983667f72695e2cb496cbfc5273f7ff3ab9bf3f3f5b2d18",
+    "stills/check-failed.png": "da78e8ab74e6b4ef44a9621eb6d07f3ddd9add3d28309f9bed2a979239612578",
+    "stills/eligible.png": "3c4cadc5c1345e172a12ce6781ae5f65efad37d18bf2aff319f474e3c3206687"
+  },
+  "made_with": {
+    "ffmpeg": "6.1.1-3ubuntu5",
+    "pillow": "13.0.0",
+    "fonts": [
+      "Inter-Bold.otf",
+      "Inter-Medium.otf",
+      "Inter-Regular.otf",
+      "Inter-SemiBold.otf",
+      "InterDisplay-SemiBold.otf",
+      "JetBrainsMono-Bold.ttf",
+      "JetBrainsMono-Regular.ttf"
+    ]
+  }
+}

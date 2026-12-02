@@ -1,12 +1,15 @@
 # Demo: building a todo app
 
+[![Watch the demo: an engineer and an agent build a todo app. 4 minutes 39 seconds, no sound.](video/poster.png)](video/merge-by-proof-todo-demo.mp4)
+
 An engineer and an agent build a small todo app with merge-by-proof, from the first question
 to a program that runs. Four changes are merged. A person reviews three of them, and none of
 those reviews is of the reducer.
 
+- **Watch it.** [video/merge-by-proof-todo-demo.mp4](video/merge-by-proof-todo-demo.mp4):
+  4 minutes 39 seconds, 1080p, no sound. Click the picture above.
 - **Read it.** [TRANSCRIPT.md](TRANSCRIPT.md) is the whole session.
 - **Replay it.** `python3 demo/replay.py` plays it again on your machine.
-- **Watch it.** `python3 demo/video/make_video.py` draws it as a video of about five minutes.
 
 ## What is real
 
@@ -35,6 +38,45 @@ how a model behaves, and it has not been run inside a live Claude Code session.
 | 5 | The agent tidies the reducer | The ledger says eligible. Nobody reads the diff |
 | 6 | The agent adds a command line and runs it | No proof covers `app/Main.dfy`, so the ledger sends that one file to a person |
 
+## The video
+
+[video/merge-by-proof-todo-demo.mp4](video/merge-by-proof-todo-demo.mp4) is the session in
+`session.json`, drawn by `video/make_video.py`. It runs 4 minutes 39 seconds at 1920 by 1080,
+has no sound, and is about 9 MB.
+
+What is on screen:
+
+- **Left, the session.** What the engineer and the agent say, each tool call, and what the
+  hooks, the checker and the ledger answer. The dialogue is whole sentences from the session.
+  The output is the real text, cut down to fit: a row of dots marks each cut. The code is
+  lines from the files in `stages/`.
+- **Right, the state of the project.** Which files exist and who owns them (a lock means the
+  engineer approves every change), what the checker last said, the ledger's verdict, and what
+  has been merged so far.
+- **Bottom, a caption.** One line, written for the video, saying what to notice.
+
+Three frames from it:
+
+| | |
+|---|---|
+| ![The hook asks the engineer before the specification is written](video/stills/asks-the-engineer.png) | **Part 1.** Writing the specification stops at a hook. The engineer approves, and the checker runs. |
+| ![The check fails and the report names the clause the code breaks](video/stills/check-failed.png) | **Part 2.** The first reducer fails. The report names the clause of the specification it breaks and gives the solver's counterexample, marked as unconfirmed. |
+| ![The ledger says eligible](video/stills/eligible.png) | **Part 5.** An implementation-only change. The ledger says eligible, and the engineer merges without reading the diff. |
+
+To make it again:
+
+    python3 demo/video/make_video.py --publish
+
+That needs Pillow and ffmpeg, and the Inter and JetBrains Mono fonts for the same look. It
+writes the video, `poster.png`, the frames under `stills/`, and `rendered.json`, which records
+the hashes of the session and of the script the video was drawn from. `tests/test_demo.py`
+compares that record with the files, so a video left over from an older session or an older
+script fails the tests. Rendering it twice on one machine gave the same file, byte for byte.
+
+A README on GitHub does not play a video file that lives in the repository, so the pages
+here show a picture that links to it. Dragging the file into the README editor on github.com
+makes GitHub keep a copy of its own outside the repository, and that copy does play in place.
+
 ## Files
 
 - `replay.py` plays the session. `--check` fails unless every step goes as its script expects.
@@ -45,8 +87,8 @@ how a model behaves, and it has not been run inside a live Claude Code session.
   `core/`, the command line in `app/`.
 - `TRANSCRIPT.md` and `session.json` are one run of the replay with Dafny 4.11.0, captured on
   a GitHub Actions runner on 2 December 2026.
-- `video/make_video.py` draws that run as a video. It needs Pillow and ffmpeg. The dialogue
-  on screen is whole sentences from the session, and the output is excerpts of the real text.
+- `video/` holds the video, its poster, three frames, the script that draws them and
+  `rendered.json`, the record of what they were drawn from.
 
 ## Run the finished app
 
@@ -80,7 +122,8 @@ which does exactly that.
   can be checked instead of trusted.
 - **Without a checker.** `tests/test_demo.py` runs `replay.py --check --no-checker` on every
   push. That covers the hook decisions that do not need Dafny, the files the replay writes,
-  and that the transcript here is a run of this script. It does not cover a single proof.
+  that the transcript here is a run of this script, and that the video was drawn from this
+  session by this script. It does not cover a single proof.
 
 Two gaps, both deliberate:
 

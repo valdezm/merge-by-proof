@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Render the todo-app demo session as a short video.
 
-    python3 demo/video/make_video.py --out demo.mp4
+    python3 demo/video/make_video.py --publish                       the video, poster and frames in the repository
+    python3 demo/video/make_video.py --out demo.mp4                  the video alone, anywhere
     python3 demo/video/make_video.py --stills DIR --at 1:20,2:05     look at a few frames first
     python3 demo/video/make_video.py --timeline                      print the timing and stop
 
@@ -14,16 +15,24 @@ What is on screen:
   code        lines from the files in demo/stages/ that the agent wrote at that step
   captions    the line at the bottom is written for the video
 
+`--publish` writes, next to this script, the video, `poster.png`, three frames under `stills/`
+and `rendered.json`, which records what they were drawn from. tests/test_demo.py compares that
+record with the files, so a video left behind by a newer session or script is caught.
+
 Needs Pillow and ffmpeg. Uses the Inter and JetBrains Mono fonts when they are installed and
 DejaVu when they are not.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 
+import PIL
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -67,6 +76,7 @@ FONT_FILES = {
                   "DejaVuSansMono-Bold.ttf"],
 }
 _fonts = {}
+_font_files = set()
 
 
 def font(name, size):
@@ -75,6 +85,7 @@ def font(name, size):
         for path in FONT_FILES[name]:
             try:
                 _fonts[key] = ImageFont.truetype(path, size)
+                _font_files.add(os.path.basename(path))
                 break
             except OSError:
                 continue
@@ -1291,10 +1302,13 @@ def closing_layers(note, merged):
 
 # ---------------------------------------------------------------- output
 
-ENCODE = ["-c:v", "libx264", "-preset", "veryfast", "-crf", os.environ.get("MBP_VIDEO_CRF", "20"),
-          "-g", os.environ.get("MBP_VIDEO_GOP", "240"),
+ENCODE = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-g", "240",
           "-vf", "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p",
           "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
+
+PUBLISHED = "merge-by-proof-todo-demo.mp4"
+# Frames kept as pictures for the documentation: name, time in the video.
+PICTURES = [("asks-the-engineer", "0:46.0"), ("check-failed", "1:03.0"), ("eligible", "3:47.5")]
 
 
 def encode(frames, path):
@@ -1321,84 +1335,169 @@ def clock(text):
     return int(minutes or 0) * 60 + float(seconds)
 
 
+def length(seconds):
+    return "%d:%02d" % (seconds // 60, seconds % 60)
+
+
+def sha256(path):
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
+
+
+class Plan:
+    """The scenes of the video in order, when each starts, and how long it all runs."""
+
+    def __init__(self, events):
+        self.script, note = build_script(events)
+        acts = [s.act for s in self.script.scenes]
+        state = self.script.state
+        self.scenes = [("title", 7.8, lambda: staged_frames(7.8, title_layers(state["dafny"])))]
+        for s in self.script.scenes:
+            self.scenes.append(("part %d" % s.act, s.duration, lambda s=s: act_frames(s, acts)))
+        self.scenes.append(("closing", 15.0, lambda: staged_frames(15.0, closing_layers(note, state["merged"]))))
+        self.starts, t = [], 0.0
+        for _, duration, _ in self.scenes:
+            self.starts.append(t)
+            t += duration
+        self.total = t
+
+    def frame(self, stamp):
+        """The picture on screen at a time written as m:ss."""
+        want = clock(stamp)
+        index = max(i for i, start in enumerate(self.starts) if start <= want)
+        number = int(round((want - self.starts[index]) * FPS))
+        for fi, (_, draw) in enumerate(self.scenes[index][2]()):
+            if fi == number:
+                return draw()
+        raise SystemExit("no frame at " + stamp)
+
+    def render(self, out, work, only=None):
+        """Encode one file per scene into `work`, then join them without encoding again."""
+        os.makedirs(work, exist_ok=True)
+        paths, frames = [], 0
+        for index, (name, _, make) in enumerate(self.scenes):
+            path = os.path.join(work, "scene%02d.mp4" % index)
+            paths.append(path)
+            if only is not None and index != only:
+                continue
+            count = encode(make(), path)
+            frames += count
+            print("%-8s %4d frames  %s" % (name, count, path), flush=True)
+        if only is not None:
+            return frames
+        listing = os.path.join(work, "scenes.txt")
+        with open(listing, "w", encoding="utf-8") as fh:
+            for path in paths:
+                fh.write("file '%s'\n" % os.path.abspath(path))
+        part = out[:-4] + ".part.mp4"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", listing,
+                        "-c", "copy", "-movflags", "+faststart", part], check=True)
+        os.replace(part, out)
+        print("%s  %s" % (out, length(self.total)))
+        return frames
+
+    def poster(self):
+        """The title card with a play mark and the running time: the picture a README links from."""
+        frame = Image.new("RGBA", (W, H), BG + (255,))
+        for _, layer in title_layers(self.script.state["dafny"]):
+            frame.alpha_composite(layer)
+        cx, cy, r, k = 1648, 388, 84, 4
+        disc = Image.new("RGBA", (2 * r * k, 2 * r * k), (0, 0, 0, 0))
+        d = ImageDraw.Draw(disc)
+        d.ellipse([0, 0, 2 * r * k - 1, 2 * r * k - 1], fill=rgba(TEXT))
+        c = r * k
+        d.polygon([(c - 0.26 * c, c - 0.44 * c), (c - 0.26 * c, c + 0.44 * c), (c + 0.50 * c, c)], fill=rgba(BG))
+        frame.alpha_composite(disc.resize((2 * r, 2 * r), Image.Resampling.LANCZOS), (cx - r, cy - r))
+        ImageDraw.Draw(frame).text((cx, cy + r + 54), length(self.total), font=font("ui-semibold", 34),
+                                   fill=SOFT, anchor="ms")
+        return frame.convert("RGB")
+
+    def publish(self, session):
+        """Write the video, its poster, a few frames and a record of their origin beside this script."""
+        work = tempfile.mkdtemp(prefix="mbp-video-")
+        try:
+            frames = self.render(os.path.join(HERE, PUBLISHED), work)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+        files = [PUBLISHED, "poster.png"]
+        self.poster().save(os.path.join(HERE, "poster.png"), optimize=True)
+        os.makedirs(os.path.join(HERE, "stills"), exist_ok=True)
+        for name, stamp in PICTURES:
+            files.append("stills/%s.png" % name)
+            self.frame(stamp).save(os.path.join(HERE, files[-1]), optimize=True)
+        version = subprocess.run(["ffmpeg", "-version"], stdout=subprocess.PIPE, text=True).stdout.split("\n")[0]
+        record = {
+            "made_by": "python3 demo/video/make_video.py --publish",
+            "length": length(self.total),
+            "frames": frames,
+            "width": W,
+            "height": H,
+            "frames_per_second": FPS,
+            "sound": False,
+            "session_sha256": sha256(session),
+            "script_sha256": sha256(os.path.abspath(__file__)),
+            "files": {name: sha256(os.path.join(HERE, name)) for name in files},
+            "made_with": {"ffmpeg": version.split(" ")[2] if version.startswith("ffmpeg version") else version,
+                          "pillow": PIL.__version__, "fonts": sorted(_font_files)},
+        }
+        with open(os.path.join(HERE, "rendered.json"), "w", encoding="utf-8") as fh:
+            json.dump(record, fh, indent=2)
+            fh.write("\n")
+        for name in files + ["rendered.json"]:
+            print(os.path.join(HERE, name))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--session", default=os.path.join(DEMO, "session.json"))
+    parser.add_argument("--publish", action="store_true",
+                        help="write the video, poster, frames and rendered.json next to this script")
     parser.add_argument("--out", default="merge-by-proof-demo.mp4")
     parser.add_argument("--work", default=None, help="directory for the per-scene files")
+    parser.add_argument("--poster", metavar="FILE", help="write the poster picture and stop")
     parser.add_argument("--stills", metavar="DIR", help="write single frames instead of a video")
-    parser.add_argument("--at", default="", help="times for --stills, as m:ss, separated by commas")
+    parser.add_argument("--at", default="", help="times for --stills, as m:ss or name=m:ss, separated by commas")
     parser.add_argument("--timeline", action="store_true")
     parser.add_argument("--only", type=int, help="render one scene (0 is the title)")
     args = parser.parse_args()
 
     with open(args.session, encoding="utf-8") as fh:
-        events = json.load(fh)
-    script, note = build_script(events)
-    acts = [s.act for s in script.scenes]
-    scenes = [("title", 7.8, lambda: staged_frames(7.8, title_layers(script.state["dafny"])))]
-    for s in script.scenes:
-        scenes.append(("part %d" % s.act, s.duration, lambda s=s: act_frames(s, acts)))
-    scenes.append(("closing", 15.0, lambda: staged_frames(15.0, closing_layers(note, script.state["merged"]))))
-
-    starts, t = [], 0.0
-    for name, duration, _ in scenes:
-        starts.append(t)
-        t += duration
-    total = t
+        plan = Plan(json.load(fh))
 
     if args.timeline:
-        for (name, duration, _), start in zip(scenes, starts):
+        acts = [s.act for s in plan.script.scenes]
+        for (name, duration, _), start in zip(plan.scenes, plan.starts):
             print("%-8s %5.1fs  from %d:%04.1f" % (name, duration, start // 60, start % 60))
-        for s in script.scenes:
-            start = starts[acts.index(s.act) + 1]
+        for s in plan.script.scenes:
+            start = plan.starts[acts.index(s.act) + 1]
             for ct, text in s.captions:
                 print("   %d:%04.1f  %s" % ((start + ct) // 60, (start + ct) % 60, text))
             for st in s.steps:
                 print("      %d:%04.1f  %4.1fs  %s %dpx" % ((start + st["t"]) // 60, (start + st["t"]) % 60,
                                                        st["block"].seconds, st["block"].reveal, st["block"].h))
-        print("total %d:%04.1f" % (total // 60, total % 60))
+        print("total %d:%04.1f" % (plan.total // 60, plan.total % 60))
+        return 0
+
+    if args.publish:
+        plan.publish(args.session)
+        return 0
+
+    if args.poster:
+        plan.poster().save(args.poster, optimize=True)
+        print(args.poster)
         return 0
 
     if args.stills:
         os.makedirs(args.stills, exist_ok=True)
-        for stamp in [a for a in args.at.split(",") if a]:
-            want = clock(stamp)
-            index = max(i for i, st in enumerate(starts) if st <= want)
-            frame_no = int(round((want - starts[index]) * FPS))
-            image = None
-            for fi, (sig, draw) in enumerate(scenes[index][2]()):
-                if fi == frame_no:
-                    image = draw()
-                    break
-            if image is None:
-                raise SystemExit("no frame at " + stamp)
-            path = os.path.join(args.stills, "frame-%s.png" % stamp.replace(":", "m").replace(".", "_"))
-            image.save(path)
+        for item in [a for a in args.at.split(",") if a]:
+            name, _, stamp = item.rpartition("=")
+            name = name or "frame-%s" % stamp.replace(":", "m").replace(".", "_")
+            path = os.path.join(args.stills, name + ".png")
+            plan.frame(stamp).save(path, optimize=True)
             print(path)
         return 0
 
-    work = args.work or (args.out[:-4] + "-scenes")
-    os.makedirs(work, exist_ok=True)
-    paths = []
-    for index, (name, duration, frames) in enumerate(scenes):
-        path = os.path.join(work, "scene%02d.mp4" % index)
-        paths.append(path)
-        if args.only is not None and index != args.only:
-            continue
-        count = encode(frames(), path)
-        print("%-8s %4d frames  %s" % (name, count, path), flush=True)
-    if args.only is not None:
-        return 0
-    listing = os.path.join(work, "scenes.txt")
-    with open(listing, "w", encoding="utf-8") as fh:
-        for path in paths:
-            fh.write("file '%s'\n" % os.path.abspath(path))
-    part = args.out[:-4] + ".part.mp4"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", listing,
-                    "-c", "copy", "-movflags", "+faststart", part], check=True)
-    os.replace(part, args.out)
-    print("%s  %d:%04.1f" % (args.out, total // 60, total % 60))
+    plan.render(args.out, args.work or (args.out[:-4] + "-scenes"), args.only)
     return 0
 
 
