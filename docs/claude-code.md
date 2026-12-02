@@ -145,7 +145,21 @@ its output for that marker.
   `"onFailure"` from `plugin/hooks/hooks.json` if the file is rejected.
 - `MultiEdit` is listed in the matchers for older versions that have it; it is harmless where
   the tool does not exist.
-- The hooks were tested by feeding the handlers the JSON the hooks reference documents and
-  checking the JSON they return (`tests/test_hooks.py`). They have not yet been observed inside
-  a live Claude Code session. `/hooks` and a deliberate attempt to edit a `.spec.dfy` file is a
-  two-minute confirmation.
+## What has and has not been tested
+
+Checked with Claude Code 2.1.334:
+
+- `claude plugin validate ./plugin` and `claude plugin validate .` both pass, including with
+  `--strict`;
+- `claude plugin marketplace add` followed by `claude plugin install
+  merge-by-proof@merge-by-proof` installs and enables the plugin, and `claude plugin details`
+  lists its seven skills and four hooks (about 600 tokens of always-on context).
+
+Not yet observed: the hooks firing inside a live session. They are tested by feeding the
+handlers the JSON the hooks reference documents and checking the JSON they return
+(`tests/test_hooks.py`), and by invoking them through a shell the way a command hook is run.
+Confirming it takes two minutes: run `/hooks`, then ask the agent to change a `.spec.dfy` file
+and check that you are prompted.
+
+The validator notes that the plugin has no licence file. That only matters for submitting it
+to a plugin directory, and choosing a licence is the repository owner's call.

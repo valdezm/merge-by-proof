@@ -257,7 +257,7 @@ def _verify_dafny(cfg: Config, m: Module, timeout: int, counterexamples: bool) -
                 pass
 
     res.output_tail = _tail("\n".join(outputs))
-    res.summary = "%d verified, %d errors" % (verified, errors)
+    res.summary = "%d verified, %d error%s" % (verified, errors, "" if errors == 1 else "s")
     res.status = "failed" if res.failures else "passed"
     return res
 

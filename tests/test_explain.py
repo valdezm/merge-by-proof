@@ -130,6 +130,18 @@ class TestOutputParsing(unittest.TestCase):
 
 
 class Rendering(unittest.TestCase):
+    def test_a_failure_with_no_location_does_not_invent_one(self):
+        failure = explain.parse_test_output(read_fixture("fastcheck_fail.txt"))[0]
+        text = explain.render_failure(failure, "/nonexistent")
+        self.assertTrue(text.startswith("**test**\n"))
+        self.assertIn("found by running the code", text)
+        self.assertIn('Replay with seed 1881514112, path "0".', text)
+
+    def test_omega_counterexample_is_shown_once(self):
+        failure = explain.parse_lean(read_fixture("lean_plain_fail.txt"))["failures"][0]
+        text = explain.render_failure(failure, "/nonexistent")
+        self.assertEqual(text.count("a possible counterexample may satisfy the constraints"), 1)
+
     def test_render_mentions_hint_and_unconfirmed_counterexample(self):
         failure = explain.parse_dafny(read_fixture("dafny_fail_cex.txt"))["failures"][0]
         text = explain.render_failure(failure, "/nonexistent")

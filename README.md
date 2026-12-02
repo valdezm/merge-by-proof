@@ -158,15 +158,19 @@ Checked in CI on every push, with pinned toolchains (Dafny 4.11.0, Lean 4.36.0):
   rejected ([tests/negative/run.py](tests/negative/run.py));
 - the toolkit's own tests run against output captured from the real tools.
 
-Not yet tested: the hooks inside a live Claude Code session. They are tested by feeding the
-handlers the JSON the hooks reference documents and checking the JSON they return. Run
-`/hooks` after installing to confirm they are registered, and see
-[docs/claude-code.md](docs/claude-code.md) for the version notes.
+The plugin passes `claude plugin validate` and installs from this repository as a marketplace
+(checked with Claude Code 2.1.334).
+
+Not yet observed: the hooks firing inside a live Claude Code session. They are tested by
+feeding the handlers the JSON the hooks reference documents and checking the JSON they return.
+Run `/hooks` after installing to confirm they are registered, and see
+[docs/claude-code.md](docs/claude-code.md).
 
 ## Documents
 
 - [docs/model.md](docs/model.md): the formal model, and where the analogy stops
 - [docs/workflow.md](docs/workflow.md): a change from request to merge
+- [docs/failures.md](docs/failures.md): three real failures and how to read them
 - [docs/claude-code.md](docs/claude-code.md): plugin, hooks, Code Mode
 - [docs/configuration.md](docs/configuration.md): `mbp.json` and the CLI
 - [docs/trust.md](docs/trust.md): what a pass means and what it rests on

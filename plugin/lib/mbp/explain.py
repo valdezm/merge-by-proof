@@ -485,8 +485,10 @@ def _source_line(root: str, file: Optional[str], line: Optional[int]) -> str:
 
 def render_failure(failure: Failure, root: str = ".") -> str:
     out = []
-    where = "%s:%s" % (failure.file, failure.line) if failure.file else "(no location)"
-    out.append("**%s** at `%s`" % (failure.kind, where))
+    if failure.file:
+        out.append("**%s** at `%s:%s`" % (failure.kind, failure.file, failure.line))
+    else:
+        out.append("**%s**" % failure.kind)
     out.append("")
     out.append("> %s" % failure.message)
     src = _source_line(root, failure.file, failure.line)
@@ -503,10 +505,11 @@ def render_failure(failure: Failure, root: str = ".") -> str:
     hint = HINTS.get(failure.kind)
     if hint:
         out += ["", "What this means: " + hint]
-    if failure.detail and failure.kind in ("unsolved-goals", "arithmetic", "false-claim", "test",
-                                           "error", "resolution"):
-        out += ["", "```", failure.detail.strip()[:3000], "```"]
     cex = failure.counterexample
+    repeats = bool(cex) and cex.get("raw", "").strip() == failure.detail.strip()
+    if failure.detail and not repeats and failure.kind in (
+            "unsolved-goals", "arithmetic", "false-claim", "test", "error", "resolution"):
+        out += ["", "```", failure.detail.strip()[:3000], "```"]
     if cex:
         confirmed = cex.get("confirmed")
         out.append("")
