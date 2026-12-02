@@ -75,6 +75,11 @@ The order lifecycle is written on every rung so you can compare line for line:
 
 ## Try it
 
+**Watch a session.** In [the demo](demo/README.md) an engineer and an agent build a todo
+app: the interview, a first attempt the checker rejects, three shortcuts the hooks stop, a
+specification change, and a merge nobody reviews. [The transcript](demo/TRANSCRIPT.md) is
+the whole session, and `python3 demo/replay.py` plays it again.
+
 **Use the plugin** in Claude Code:
 
 ```
@@ -166,10 +171,16 @@ feeding the handlers the JSON the hooks reference documents and checking the JSO
 Run `/hooks` after installing to confirm they are registered, and see
 [docs/claude-code.md](docs/claude-code.md).
 
+The [todo-app demo](demo/README.md) is driven the same way. Its replay passed with Dafny
+4.11.0 on a CI runner on 2 December 2026. On every push the tests replay it without a
+checker, which covers the hook decisions and none of the proofs. Running it with Dafny is
+not yet a CI step.
+
 ## Documents
 
 - [docs/model.md](docs/model.md): the formal model, and where the analogy stops
 - [docs/workflow.md](docs/workflow.md): a change from request to merge
+- [demo/README.md](demo/README.md): that workflow played out on a todo app, with a transcript
 - [docs/failures.md](docs/failures.md): three real failures and how to read them
 - [docs/claude-code.md](docs/claude-code.md): plugin, hooks, Code Mode
 - [docs/configuration.md](docs/configuration.md): `mbp.json` and the CLI

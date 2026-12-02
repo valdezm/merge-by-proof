@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "base_ref": "main",
+  "spec_edits": "ask",
+  "eligible_tiers": [
+    "proved"
+  ],
+  "modules": [
+    {
+      "name": "todo/core",
+      "verifier": "dafny",
+      "root": "core",
+      "spec": [
+        "Todo.spec.dfy",
+        "Todo.examples.dfy"
+      ],
+      "impl": [
+        "Todo.impl.dfy"
+      ],
+      "readback": "READBACK.md"
+    }
+  ]
+}
