@@ -60,8 +60,15 @@ module list. Claude Code adds a SessionStart hook's plain output to the conversa
 | shell command using `--allow-warnings`, `--allow-axioms`, `--inadvisably-no-sandbox`, `--no-verify` | `"ask"` (or `"deny"`) |
 | anything else | no opinion |
 
-The hook sets `"onFailure": "block"`. If the guard itself cannot run (Python missing, a crash),
-the tool call is refused instead of waved through.
+If the guard itself cannot run (Python missing, a crash), what happens depends on where the
+hook is registered:
+
+- In this repository's `.claude/settings.json` the guard sets `"onFailure": "block"`, so the
+  tool call is refused instead of waved through. Copy that into the project settings of any
+  repository that relies on the guard.
+- The plugin's own `hooks/hooks.json` does not set it. A plugin is active in every project you
+  open, and on a machine without `python3` a fail-closed guard would refuse every edit
+  everywhere.
 
 According to the hooks reference, `"ask"` shows the engineer a permission prompt with the
 reason. In auto mode the call still goes to the prompt. In a `-p` run nobody can answer, so the
@@ -122,7 +129,7 @@ What the Code Mode documentation says, and how this plugin relies on it:
 | Tool calls a script makes go through `deny` and `ask` rules and `PreToolUse` hooks under the tool's usual name | the specification guard and refused-construct check apply inside scripts unchanged |
 | A `PostToolUse` hook that matches `REPL` runs when a script finishes, including background scripts and scripts that throw | the plugin's `PostToolUse` matcher includes `REPL` and checks every module that changed |
 | In auto mode the classifier reviews the script, not each call, and cannot see values computed at run time | do not rely on auto mode to protect specifications; the hook does that |
-| A `PreToolUse` hook that times out refuses the call; one that fails another way lets the call continue unless `onFailure` is `"block"` | the guard sets `"onFailure": "block"` |
+| A `PreToolUse` hook that times out refuses the call; one that fails another way lets the call continue unless `onFailure` is `"block"` | set `"onFailure": "block"` in project settings, as this repository does |
 | A command can reach a hook as `cd 'dir' && cmd` | the shell guard follows `cd` within a compound command |
 | Waited-on code stops after ten minutes; background code may run for two hours | long proof searches belong in background code |
 
@@ -142,7 +149,7 @@ its output for that marker.
 ## Version notes
 
 - `onFailure` on a hook handler and the `REPL` tool are recent. On an older Claude Code, remove
-  `"onFailure"` from `plugin/hooks/hooks.json` if the file is rejected.
+  `"onFailure"` from `.claude/settings.json` if the file is rejected.
 - `MultiEdit` is listed in the matchers for older versions that have it; it is harmless where
   the tool does not exist.
 ## What has and has not been tested

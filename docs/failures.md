@@ -1,7 +1,8 @@
 # What a failure looks like
 
-Three real failures, each produced by breaking an example on purpose, with the output
-`mbp explain` printed in CI. The same reports reach the agent through the `PostToolUse` hook.
+Real failures, each produced by breaking an example on purpose. The reports are what
+`mbp explain` printed in CI, trimmed and wrapped to fit the page. The same reports reach the
+agent through the `PostToolUse` hook.
 
 ## 1. The code is wrong (Dafny)
 

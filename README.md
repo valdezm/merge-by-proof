@@ -88,8 +88,8 @@ It stays silent in any repository without an `mbp.json`. To start in your own re
 **Read the examples.** Start with [the Dafny order lifecycle](examples/dafny/order_lifecycle):
 the [specification](examples/dafny/order_lifecycle/Order.spec.dfy), its
 [readback](examples/dafny/order_lifecycle/READBACK.md), then the
-[implementation](examples/dafny/order_lifecycle/Order.impl.dfy), which is twenty lines because
-the verifier does the case analysis.
+[implementation](examples/dafny/order_lifecycle/Order.impl.dfy), which is short because the
+verifier does the case analysis: every proof in it is an empty pair of braces.
 
 **Do the exercises.** With [Dafny](https://dafny.org) installed:
 
@@ -100,7 +100,7 @@ dafny verify examples/dafny/exercises/ex1_sum_to.dfy
 It fails. Finding out why is the exercise. `/merge-by-proof:teach` will coach you, and a hook
 stops the agent from writing the answer into the file.
 
-**Run the checks.** `mbp` is a single Python script with no dependencies:
+**Run the checks.** `mbp` is plain Python with no dependencies:
 
 ```
 plugin/bin/mbp doctor      # what is installed, is the config valid
