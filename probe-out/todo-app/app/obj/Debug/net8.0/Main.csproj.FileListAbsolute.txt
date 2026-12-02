@@ -1,0 +1,16 @@
+/tmp/mbp-demo-3grqmok5/todo-app/app/obj/Debug/net8.0/Main.GeneratedMSBuildEditorConfig.editorconfig
+/tmp/mbp-demo-3grqmok5/todo-app/app/obj/Debug/net8.0/Main.AssemblyInfoInputs.cache
+/tmp/mbp-demo-3grqmok5/todo-app/app/obj/Debug/net8.0/Main.AssemblyInfo.cs
+/tmp/mbp-demo-3grqmok5/todo-app/app/obj/Debug/net8.0/Main.csproj.CoreCompileInputs.cache
+/tmp/mbp-demo-3grqmok5/todo-app/app/Main
+/tmp/mbp-demo-3grqmok5/todo-app/app/obj/Debug/net8.0/Main.dll
+/tmp/mbp-demo-3grqmok5/todo-app/app/obj/Debug/net8.0/refint/Main.dll
+/tmp/mbp-demo-3grqmok5/todo-app/app/obj/Debug/net8.0/Main.pdb
+/tmp/mbp-demo-3grqmok5/todo-app/app/Main.deps.json
+/tmp/mbp-demo-3grqmok5/todo-app/app/obj/Debug/net8.0/Main.genruntimeconfig.cache
+/tmp/mbp-demo-3grqmok5/todo-app/app/Main.runtimeconfig.json
+/tmp/mbp-demo-3grqmok5/todo-app/app/Main.runtimeconfig.dev.json
+/tmp/mbp-demo-3grqmok5/todo-app/app/Main.dll
+/tmp/mbp-demo-3grqmok5/todo-app/app/obj/Debug/net8.0/ref/Main.dll
+/tmp/mbp-demo-3grqmok5/todo-app/app/obj/Debug/net8.0/Main.csproj.Up2Date
+/tmp/mbp-demo-3grqmok5/todo-app/app/Main.pdb

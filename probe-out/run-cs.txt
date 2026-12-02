@@ -1,0 +1,5 @@
+
+Dafny program verifier finished with 3 verified, 0 errors
+[x] 1  call mum
+[ ] 2  water plants
+[exit=0]
