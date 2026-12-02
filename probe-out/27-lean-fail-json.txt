@@ -1,7 +1,0 @@
-$ lake env lean --json Fail.lean
-{"caption":"","data":"omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  a ≥ 0\nwhere\n a := ↑n","endPos":{"column":49,"line":1},"fileName":"Fail.lean","isSilent":false,"keepFullRange":false,"kind":"[anonymous]","pos":{"column":44,"line":1},"severity":"error"}
-{"caption":"","data":"Tactic `decide` proved that the proposition\n  3 + 4 = 8\nis false","endPos":{"column":40,"line":2},"fileName":"Fail.lean","isSilent":false,"keepFullRange":false,"kind":"[anonymous]","pos":{"column":34,"line":2},"severity":"error"}
-{"caption":"","data":"unsolved goals\ncase right\na b : Nat\nh : a ≤ b\n⊢ b ≤ a","endPos":{"column":9,"line":5},"fileName":"Fail.lean","isSilent":false,"keepFullRange":false,"kind":"Tactic.unsolvedGoals","pos":{"column":64,"line":3},"severity":"error"}
-{"caption":"","data":"Tactic `native_decide` evaluated that the proposition\n  False\nis false","endPos":{"column":15,"line":7},"fileName":"Fail.lean","isSilent":false,"keepFullRange":false,"kind":"[anonymous]","pos":{"column":2,"line":7},"severity":"error"}
-{"caption":"","data":"'uses_cheat' depends on axioms: [cheat]","endPos":{"column":6,"line":10},"fileName":"Fail.lean","isSilent":false,"keepFullRange":false,"kind":"[anonymous]","pos":{"column":0,"line":10},"severity":"information"}
-[exit=1]

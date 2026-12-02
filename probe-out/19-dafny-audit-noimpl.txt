@@ -1,7 +1,0 @@
-$ dafny audit probe/cheat_noimpl.dfy
-probe/cheat_noimpl.dfy(6,17): Warning: This ensures clause is part of a bodyless method. Add the {:axiom} attribute to it or the enclosing method to suppress this warning
-probe/cheat_noimpl.dfy(4,8): Warning: L: Ghost declaration has no body and has an ensures clause. Possible mitigation: Provide a body or add `{:axiom}`.
-Dafny auditor completed with 1 findings
-
-Dafny program verifier did not attempt verification
-[exit=0]

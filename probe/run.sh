@@ -1,52 +1,45 @@
 #!/usr/bin/env bash
-# Runs each probe, saving combined output and exit code under probe-out/.
 set -u
 mkdir -p probe-out
 n=0
 run() {
   local name="$1"; shift
   n=$((n+1))
-  local f; f=$(printf 'probe-out/%02d-%s.txt' "$n" "$name")
+  local f; f=$(printf '%s/probe-out/%02d-%s.txt' "$ROOT" "$n" "$name")
   { echo "\$ $*"; "$@"; echo "[exit=$?]"; } >"$f" 2>&1
-  echo "== $f"; tail -n 5 "$f"
+  echo "== $f"; tail -n 3 "$f"
 }
-run dafny-version dafny --version
-run dafny-verify-help dafny verify --help
-run refine dafny verify probe/refine.dfy
-run refine-dots dafny verify probe/refine_dots.dfy
-run cheat-refine dafny verify probe/cheat_refine.dfy
-run cheat-noimpl dafny verify probe/cheat_noimpl.dfy
-run cheat-noimpl-allow-warn dafny verify --allow-warnings probe/cheat_noimpl.dfy
-run cheat-assume dafny verify probe/cheat_assume.dfy
-run cheat-assume-allow dafny verify --allow-warnings probe/cheat_assume.dfy
-run fail dafny verify probe/fail.dfy
-run fail-nosnippets dafny verify --show-snippets:false probe/fail.dfy
-run fail-cex dafny verify --show-snippets:false --extract-counterexample probe/fail.dfy
-run fail-json dafny verify --json-diagnostics probe/fail.dfy
-run fail-logjson dafny verify --show-snippets:false --log-format "json;LogFileName=probe-out/fail-log.json" probe/fail.dfy
-run fail-logcsv dafny verify --show-snippets:false --log-format "csv;LogFileName=probe-out/fail-log.csv" probe/fail.dfy
-run fail-filter dafny verify --show-snippets:false --filter-symbol Abs probe/fail.dfy
-run refine-progress dafny verify --progress Symbol probe/refine.dfy
-run dafny-audit dafny audit probe/cheat_assume.dfy
-run dafny-audit-noimpl dafny audit probe/cheat_noimpl.dfy
-run dafny-audit-md dafny audit --report-file probe-out/audit.md probe/cheat_assume.dfy probe/cheat_noimpl.dfy
-cd probe/lean || exit 0
-OUT=../../probe-out
-run2() {
-  local name="$1"; shift
-  n=$((n+1))
-  local f; f=$(printf '%s/%02d-%s.txt' "$OUT" "$n" "$name")
-  { echo "\$ $*"; "$@"; echo "[exit=$?]"; } >"$f" 2>&1
-  echo "== $f"; tail -n 5 "$f"
-}
-run2 lean-version lake env lean --version
-run2 lake-version lake --version
-run2 lake-build lake build
-run2 lake-build-again lake build
-run2 lean-probe lake env lean Probe.lean
-run2 lean-fail lake env lean Fail.lean
-run2 lean-fail-json lake env lean --json Fail.lean
-run2 lake-check lake check
-run2 lake-help lake --help
-run2 lake-check-help lake check --help
-run2 lake-comparator-help lake comparator --help
+ROOT=$(pwd)
+D=examples/dafny
+for m in order_lifecycle:Order account_ledger:Ledger binary_search:Search traffic_light:Traffic; do
+  dir=${m%%:*}; base=${m##*:}
+  run "verify-$dir" dafny verify --show-snippets:false "$D/$dir/$base.impl.dfy" "$D/$dir/$base.examples.dfy"
+  run "audit-$dir" dafny audit "$D/$dir/$base.impl.dfy" "$D/$dir/$base.examples.dfy"
+done
+run "csv-order" dafny verify --show-snippets:false --log-format "csv;LogFileName=$ROOT/probe-out/order.csv" "$D/order_lifecycle/Order.impl.dfy" "$D/order_lifecycle/Order.examples.dfy"
+for f in $D/exercises/solutions/*.dfy; do run "solution-$(basename "$f" .dfy)" dafny verify --show-snippets:false "$f"; done
+for f in $D/exercises/ex*.dfy; do run "exercise-$(basename "$f" .dfy)" dafny verify --show-snippets:false --extract-counterexample "$f"; done
+run "neg-norefine" dafny verify --show-snippets:false probe/norefine/Order.impl.dfy probe/norefine/Order.examples.dfy
+run "neg-missing" dafny verify --show-snippets:false probe/missing/Order.impl.dfy probe/missing/Order.examples.dfy
+run "neg-missing-audit" dafny audit probe/missing/Order.impl.dfy
+run "neg-buggy" dafny verify --show-snippets:false --extract-counterexample probe/buggy/Order.impl.dfy
+run "resolve-only" dafny resolve "$D/order_lifecycle/Order.impl.dfy"
+cd examples/lean || exit 0
+run "lake-build" lake build
+cp lake-manifest.json "$ROOT/probe-out/lake-manifest.json" 2>/dev/null
+run "bwrap-version" bwrap --version
+run "cmp-orders" lake comparator --config comparator/orders.json
+run "cmp-ledger" lake comparator --config comparator/ledger.json
+run "cmp-orders-nosandbox" lake comparator --inadvisably-no-sandbox --config comparator/orders.json
+run "cmp-ledger-nosandbox" lake comparator --inadvisably-no-sandbox --config comparator/ledger.json
+for c in Weaker Axiom Sorry; do
+  run "cmp-cheat-$c" lake comparator --config comparator/cheat_$c.json
+  run "cmp-cheat-$c-nosandbox" lake comparator --inadvisably-no-sandbox --config comparator/cheat_$c.json
+done
+run "lake-check" lake check
+run "lake-check-nosandbox" lake check --inadvisably-no-sandbox
+run "lean-json-orders" lake env lean --json MergeByProof/Orders/Solution.lean
+run "lean-json-ledger" lake env lean --json MergeByProof/Ledger/Solution.lean
+run "lean-json-traffic" lake env lean --json MergeByProof/TrafficLight.lean
+run "lean-json-model" lake env lean --json MergeByProof/Model.lean
+run "lean-json-spec" lake env lean --json MergeByProof/Orders/Spec.lean

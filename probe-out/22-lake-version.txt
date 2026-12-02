@@ -1,3 +1,0 @@
-$ lake --version
-Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
-[exit=0]

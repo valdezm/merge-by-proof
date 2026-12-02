@@ -1,8 +1,0 @@
-$ lake check
-error: `lake check` needs `bwrap` to sandbox the code it checks, and it was not found.
-
-  Install `bubblewrap` from your distribution and put `bwrap` on PATH, or set
-  COMPARATOR_BWRAP to its full path. It needs either unprivileged user
-  namespaces or a `bwrap` installed setuid root, which is how distributions
-  that disable them ship it.
-[exit=2]

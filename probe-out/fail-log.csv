@@ -1,8 +1,0 @@
-TestResult.DisplayName,TestResult.Outcome,TestResult.Duration,TestResult.ResourceCount,RandomSeed
-Abs (correctness),Failed,00:00:00.0575590,3965,0
-SumTo (well-formedness),Passed,00:00:00.0392560,4655,0
-SumTo (correctness),Failed,00:00:00.0172054,11101,0
-CountDown (correctness),Failed,00:00:00.0144557,7035,0
-Div (correctness),Passed,00:00:00.0119188,2716,0
-Asserts (correctness),Failed,00:00:00.0116310,3100,0
-Caller (correctness),Failed,00:00:00.0087793,3401,0

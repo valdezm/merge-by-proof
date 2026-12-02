@@ -1,0 +1,9 @@
+name = "MergeByProof"
+defaultTargets = ["MergeByProof"]
+
+# Every file under MergeByProof/ is its own module. There is deliberately no
+# root file importing them all: a Challenge and its Solution declare the same
+# names and must never be loaded together.
+[[lean_lib]]
+name = "MergeByProof"
+globs = ["MergeByProof.+"]

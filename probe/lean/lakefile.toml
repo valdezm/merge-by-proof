@@ -1,5 +1,0 @@
-name = "probe"
-defaultTargets = ["Probe"]
-
-[[lean_lib]]
-name = "Probe"
