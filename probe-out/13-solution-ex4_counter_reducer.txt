@@ -1,0 +1,4 @@
+$ dafny verify --show-snippets:false examples/dafny/exercises/solutions/ex4_counter_reducer.dfy
+
+Dafny program verifier finished with 4 verified, 0 errors
+[exit=0]

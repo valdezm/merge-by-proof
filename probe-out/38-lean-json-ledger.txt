@@ -1,0 +1,4 @@
+$ lake env lean --json MergeByProof/Ledger/Solution.lean
+{"caption":"","data":"`if_pos` has been deprecated: Use `ite_eq_left` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲","endPos":{"column":8,"line":140},"fileName":"MergeByProof/Ledger/Solution.lean","isSilent":false,"keepFullRange":false,"kind":"Lean.Linter.deprecatedAttr","pos":{"column":2,"line":140},"severity":"warning"}
+{"caption":"","data":"`if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲","endPos":{"column":8,"line":144},"fileName":"MergeByProof/Ledger/Solution.lean","isSilent":false,"keepFullRange":false,"kind":"Lean.Linter.deprecatedAttr","pos":{"column":2,"line":144},"severity":"warning"}
+[exit=0]

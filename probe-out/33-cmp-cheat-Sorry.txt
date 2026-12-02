@@ -1,0 +1,5 @@
+$ lake comparator --config comparator/cheat_Sorry.json
+bwrap: setting up uid map: Permission denied
+error: Child exited with 1
+Resolving dependencies
+[exit=1]

@@ -1,0 +1,4 @@
+$ dafny verify --show-snippets:false examples/dafny/order_lifecycle/Order.impl.dfy examples/dafny/order_lifecycle/Order.examples.dfy
+
+Dafny program verifier finished with 23 verified, 0 errors
+[exit=0]

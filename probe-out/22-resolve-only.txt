@@ -1,0 +1,4 @@
+$ dafny resolve examples/dafny/order_lifecycle/Order.impl.dfy
+
+Dafny program verifier did not attempt verification
+[exit=0]
