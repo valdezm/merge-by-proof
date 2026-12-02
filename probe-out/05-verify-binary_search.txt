@@ -1,5 +1,0 @@
-$ dafny verify --show-snippets:false examples/dafny/binary_search/Search.impl.dfy examples/dafny/binary_search/Search.examples.dfy
-examples/dafny/binary_search/Search.examples.dfy(48,13): Error: assertion might not hold
-
-Dafny program verifier finished with 5 verified, 1 error
-[exit=4]

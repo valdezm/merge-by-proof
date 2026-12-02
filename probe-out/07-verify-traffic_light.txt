@@ -1,4 +1,0 @@
-$ dafny verify --show-snippets:false examples/dafny/traffic_light/Traffic.impl.dfy examples/dafny/traffic_light/Traffic.examples.dfy
-
-Dafny program verifier finished with 7 verified, 0 errors
-[exit=0]

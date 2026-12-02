@@ -136,12 +136,18 @@ theorem balance_debit_other (l : Ledger) (i j amount : Nat) (h : j ≠ i) :
 /-! ## `transfer` meets the specification -/
 
 theorem transfer_of_can {l : Ledger} {src dst amount : Nat} (h : CanTransfer l src dst amount) :
-    transfer l src dst amount = credit (debit l src amount) dst amount :=
-  if_pos h
+    transfer l src dst amount = credit (debit l src amount) dst amount := by
+  unfold transfer
+  split
+  next => rfl
+  next hc => exact absurd h hc
 
 theorem transfer_of_cannot {l : Ledger} {src dst amount : Nat}
-    (h : ¬ CanTransfer l src dst amount) : transfer l src dst amount = l :=
-  if_neg h
+    (h : ¬ CanTransfer l src dst amount) : transfer l src dst amount = l := by
+  unfold transfer
+  split
+  next hc => exact absurd hc h
+  next => rfl
 
 theorem transfer_meets_spec : Meets transfer where
   conserves := by

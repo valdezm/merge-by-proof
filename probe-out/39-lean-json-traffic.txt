@@ -1,2 +1,0 @@
-$ lake env lean --json MergeByProof/TrafficLight.lean
-[exit=0]

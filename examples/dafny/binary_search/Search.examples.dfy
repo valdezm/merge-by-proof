@@ -45,6 +45,7 @@ module SearchPermits {
     var a := new int[3];
     a[0], a[1], a[2] := 5, 5, 5;
     var i := M.BinarySearch(a, 5);
+    assert a[0] == 5;
     assert 0 <= i < 3;
   }
 }

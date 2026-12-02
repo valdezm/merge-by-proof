@@ -29,8 +29,8 @@ theorem step_total_fixed (o : Order) (a : Action) : (step o a).total = o.total :
 
 theorem step_follows_edges (o : Order) (a : Action) :
     step o a = o ∨ Edge o.status a (step o a).status := by
-  obtain ⟨status, total, paid, refunded⟩ := o
-  cases status <;> cases a <;> simp [step, Edge] <;> (try split) <;> simp_all [Edge]
+  unfold step
+  split <;> (try split) <;> simp_all [Edge]
 
 theorem step_meets_spec : Meets step where
   preserves_inv := step_preserves_inv

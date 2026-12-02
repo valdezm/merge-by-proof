@@ -1,5 +1,0 @@
-$ dafny audit examples/dafny/order_lifecycle/Order.impl.dfy examples/dafny/order_lifecycle/Order.examples.dfy
-Dafny auditor completed with 0 findings
-
-Dafny program verifier did not attempt verification
-[exit=0]

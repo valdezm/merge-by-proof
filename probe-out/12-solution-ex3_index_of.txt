@@ -1,4 +1,0 @@
-$ dafny verify --show-snippets:false examples/dafny/exercises/solutions/ex3_index_of.dfy
-
-Dafny program verifier finished with 2 verified, 0 errors
-[exit=0]
