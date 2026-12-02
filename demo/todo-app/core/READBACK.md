@@ -1,6 +1,6 @@
 # Readback: todo list
 
-spec-sha256: `e3127f08076b672537181b0ffa0b8d20cf489bfd31b267dba8ce09d9b6eb7d14`
+spec-sha256: `f553dd1f0799ef4c38210447604a96747c88edd5a476a265de3242dd4bb41609`
 
 What `Todo.spec.dfy` says, in plain language. Every claim names the lemma that checks it.
 

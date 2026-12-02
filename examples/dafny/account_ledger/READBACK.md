@@ -1,6 +1,6 @@
 # Readback: account ledger (Dafny)
 
-spec-sha256: `fa8120fd54ff9013233524a4e9a8e35d9bf26306ec2b5b1ecb998d379ef7cde6`
+spec-sha256: `1306b013aaf6ff71c3dfd02c14cbea7c7f5ed5df01306f9aa560c45944411098`
 
 What `Ledger.spec.dfy` says, in plain language. Every claim names what checks it.
 

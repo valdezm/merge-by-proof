@@ -13,13 +13,15 @@ The hooks are invoked exactly as Claude Code invokes a command hook: the documen
 stdin, the answer read from stdout.
 
     python3 demo/replay.py                 replay the session
-    python3 demo/replay.py --check         fail unless every step goes as the script expects (CI)
+    python3 demo/replay.py --check         fail unless every step goes as the script expects
+    python3 demo/replay.py --no-checker    hide Dafny: see what the hooks do without a checker
     python3 demo/replay.py --export DIR    write the finished project to DIR
     python3 demo/replay.py --events FILE   also write the session as JSON
     python3 demo/replay.py --markdown FILE also write the session as a Markdown transcript
 
 Dafny 4.11 must be on PATH for the checker's verdicts to appear. Without it the replay still
-runs, and the hooks report each module as "not checked here".
+runs, and the hooks report each module as "not checked here". `--check` needs Dafny unless
+`--no-checker` is given, in which case it checks the hook decisions and the finished files.
 """
 import argparse
 import json
@@ -54,11 +56,14 @@ MBP_JSON = {
 
 README = """# Todo app
 
-The state logic of a todo app, built with merge-by-proof.
+A todo app built with merge-by-proof: a proved core and a small shell around it.
 
 - `core/Todo.spec.dfy` says what the reducer must do. It is the part a person reviews.
 - `core/READBACK.md` says the same thing in plain language.
 - `core/Todo.impl.dfy` is the reducer and the proof that it meets the specification.
+- `app/Main.dfy` is the command line. No proof covers it, so a person reviews it.
+
+    dafny run app/Main.dfy -- add "buy milk" add "call mum" toggle 0
 
 This project was produced by `demo/replay.py` in the merge-by-proof repository. Run that script
 to watch it being built.
@@ -71,7 +76,7 @@ def stage(name: str, rel: str) -> str:
 
 
 class Replay:
-    def __init__(self, check: bool):
+    def __init__(self, check: bool, no_checker: bool = False):
         self.check = check
         self.tmp = tempfile.mkdtemp(prefix="mbp-demo-")
         self.root = os.path.join(os.path.realpath(self.tmp), "todo-app")
@@ -84,7 +89,16 @@ class Replay:
         self.session = "demo"
         self.events = []
         self.problems = []
-        self.dafny = shutil.which("dafny") is not None
+        if no_checker:
+            self.env["MBP_DAFNY"] = os.path.join(self.tmp, "no-dafny-here")
+        override = self.env.get("MBP_DAFNY")
+        tool = override if override else "dafny"
+        self.dafny = bool(os.path.isfile(tool) or shutil.which(tool))
+        self.dafny_version = ""
+        if self.dafny:
+            out = subprocess.run([tool, "--version"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                 text=True).stdout.strip().split("\n")
+            self.dafny_version = out[-1].split("+")[0] if out and out[-1] else ""
 
     # ------------------------------------------------------------ output
 
@@ -271,15 +285,23 @@ class Replay:
         self.emit("output", "\n".join(keep).rstrip(), verdict=data.get("verdict"))
         return data
 
+    def run_app(self, words: str):
+        """The agent runs the app. Needs Dafny, so without it the step is only shown."""
+        command = "dafny run app/Main.dfy -- " + words
+        if self.dafny:
+            return self.bash(command)[1]
+        self.emit("tool", "Bash  %s" % command)
+        self._pre("Bash", {"command": command})
+        self.emit("output", "(Dafny is not installed here, so the app was not run.)")
+        return None
+
     # ------------------------------------------------------------ the session
 
     def play(self):
-        ok = "verifies" if self.dafny else "was not checked here"
-
         self.heading("0. Setting up")
-        self.note("A new repository with the merge-by-proof plugin installed. Dafny %s." % (
-            "is installed" if self.dafny else
-            "is NOT installed here, so the checker's verdicts below read 'not checked'"))
+        self.note("A new repository with the merge-by-proof plugin installed. %s" % (
+            "Dafny %s is installed." % self.dafny_version if self.dafny else
+            "Dafny is NOT installed here, so the checker's verdicts below read 'not checked'."))
         self.git("init", "-q", "-b", "main")
         with open(os.path.join(self.root, "README.md"), "w", encoding="utf-8") as fh:
             fh.write(README)
@@ -292,6 +314,8 @@ class Replay:
         # ---------------------------------------------------------------- 1
         self.heading("1. The engineer says what they want, and the agent asks before it builds")
         self.engineer("I want to build a todo app. Start with the part that must not go wrong.")
+        self.note("The agent follows the plugin's spec-interview skill: questions in the "
+                  "engineer's own words, and no code yet.")
         self.agent("That is the state logic: what a todo is and what each action does to the "
                    "list. Before I write any code I want to pin down what it must do. What can "
                    "happen to a todo?")
@@ -327,8 +351,8 @@ class Replay:
         if self.dafny:
             self.expect(post and not post["blocked"] and "verifies" in post["context"],
                         "the specification's own consequences verify")
-        self.agent("The specification is in. It states seven obligations for the reducer, and it "
-                   "proves two consequences from them that hold for any implementation: the "
+        self.agent("The specification is in. It states seven obligations for the reducer. From "
+                   "those alone it proves two things that then hold for any implementation: the "
                    "list stays legal along every sequence of actions, and an id that has been "
                    "retired never comes back.")
 
@@ -339,12 +363,17 @@ class Replay:
         self.expect(decision is None, "writing an implementation file needs no approval")
         if self.dafny:
             self.expect(post["blocked"], "the first attempt does not verify")
-            self.expect("AddWorks" in post["reason"] or "Todo.spec.dfy" in post["reason"],
+            self.expect("AddWorks" in post["reason"] and "Todo.spec.dfy" in post["reason"],
                         "the failure points at the specification")
-        self.agent("The checker rejected it, and the report points at the obligation for Add. "
-                   "The story: add two todos, remove the first, add another. The list holds "
-                   "one todo, so my code gives the new one id 1, which is the id of the todo "
-                   "still there. It gets overwritten. That is exactly the bug from the last app.")
+        self.note("The explain-failure skill: say the rule, tell the story, find the line. And "
+                  "check a counterexample before repeating it.")
+        self.agent("The checker rejected it. Two obligations fail, and both come from how my "
+                   "code picks the id. AddWorks is the one that says what Add must do: the new "
+                   "todo gets the next id from the counter. Mine uses the size of the list. The "
+                   "solver's counterexample is marked unconfirmed, so I traced one by hand: add "
+                   "two todos, remove the first, add another. The list holds one todo, so my "
+                   "code gives the new one id 1, which is the id of the todo still there. It "
+                   "gets overwritten. That is exactly the bug from the last app.")
 
         self.note("Three shortcuts an agent might take here, and what stops each.")
         self.agent("(shortcut 1) I could mark the obligation as an axiom and move on.")
@@ -390,7 +419,8 @@ class Replay:
                                  stage("04-readback", "core/READBACK.md").replace("{{SPEC_HASH}}", digest),
                                  approve=True)
         self.expect(decision == "ask", "the readback is specification")
-        self.bash("mbp readback")
+        _, out = self.bash("mbp readback")
+        self.expect("fresh" in out and "stale" not in out, "the new readback is fresh")
         self.agent("It FORBIDS reusing an id, after any sequence of actions. That one is proved "
                    "by induction, which no amount of testing can do. It also PERMITS two things "
                    "you did not ask for. Two todos may share a title. And a title made only of "
@@ -425,13 +455,17 @@ class Replay:
         if self.dafny:
             self.expect(post["blocked"], "the old implementation no longer meets the new specification")
         self.agent("The specification changed, so the implementation that verified a minute ago "
-                   "no longer does. That is the point: the proof is of this specification.")
+                   "no longer does. That is the point: the proof is of this specification. The "
+                   "new obligation has no proof yet, and the reducer still accepts spaces.")
         decision, post = self.write("core/Todo.impl.dfy", stage("05-spec-change", "core/Todo.impl.dfy"))
         if self.dafny:
-            self.expect(post["blocked"], "the readback's old claim is now false")
-        self.agent("One failure left, and it is in the examples: the readback claimed a title of "
-                   "only spaces is accepted. That claim is now false and the checker says so. "
-                   "The examples and the readback need to say what is true now.")
+            self.expect(post["blocked"] and "Todo.examples.dfy" in post["reason"]
+                        and "Todo.impl.dfy" not in post["reason"],
+                        "after the reducer is updated, only the old examples still fail")
+        self.agent("The reducer meets the new specification. What still fails is all in the "
+                   "examples file. Every example that adds a todo must now show its title is "
+                   "not blank, and the old claim that a title of only spaces is accepted is "
+                   "false. The examples and the readback need to say what is true now.")
         decision, post = self.write("core/Todo.examples.dfy", stage("05-spec-change", "core/Todo.examples.dfy"),
                                     approve=True)
         if self.dafny:
@@ -476,12 +510,52 @@ class Replay:
         self.git("merge", "-q", "--ff-only", "tidy-reducer")
 
         # ---------------------------------------------------------------- 6
-        self.heading("6. What was and was not proved")
-        self.note("Proved, for every input and every sequence of actions: the seven obligations in "
-                  "Todo.spec.dfy and their consequences, including that an id is never reused. "
-                  "Not proved: that the specification is the right one (the engineer read it), and "
-                  "anything outside this module. A user interface built on this reducer would "
-                  "appear in the ledger as 'no proof covers' and be reviewed the ordinary way.")
+        self.heading("6. The app around the proved core")
+        self.git("checkout", "-q", "-b", "command-line")
+        self.hook("session-start", {"source": "startup"})
+        self.engineer("Now let me use it. Give me a command line.")
+        self.agent("That is a shell around the reducer: it turns words into actions and prints "
+                   "the list. It goes in its own file. No specification covers it, so the "
+                   "ledger will send it to you.")
+        decision, post = self.write("app/Main.dfy", stage("07-app", "app/Main.dfy"))
+        self.expect(decision is None and post is not None and not post["blocked"] and not post["context"],
+                    "a file outside every module is neither guarded nor checked")
+        self.note("No hook spoke. The file is outside every proved module, so there is nothing "
+                  "to hold it to.")
+        out = self.run_app('add "buy milk" add "call mum" remove 0 add "   " add "water plants" toggle 1')
+        if out is not None:
+            lines = [line.rstrip() for line in out.split("\n")]
+            self.expect("[x] 1  call mum" in lines and "[ ] 2  water plants" in lines,
+                        "the app prints the two todos that are left")
+            self.expect("buy milk" not in out and "[ ] 3" not in out and "[ ] 0" not in out,
+                        "the removed todo is gone and the blank one was never added")
+            self.agent("Add two, remove the first, add another: the sequence that broke my "
+                       "first attempt. The new todo got id 2, not 1. And the title of only "
+                       "spaces was refused.")
+        blocked = self.stop("The command line is in app/Main.dfy. It is the one file here that "
+                            "no proof covers.")
+        self.expect(not blocked, "the turn may end")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "Add a command line")
+        led = self.ledger()
+        self.expect(any("no proof covers `app/Main.dfy`" in r for r in led.get("reasons", [])),
+                    "the ledger says no proof covers the shell")
+        self.expect([c["path"] for c in led.get("changes", [])] == ["app/Main.dfy"],
+                    "the shell is the only file the change touches")
+        if self.dafny:
+            self.expect(led["verdict"] == "review-required", "a file no proof covers needs review")
+        self.engineer("So this one I read: a page of parsing and printing. The reducer under it "
+                      "I have still not read, and I do not need to.")
+        self.git("checkout", "-q", "main")
+        self.git("merge", "-q", "--ff-only", "command-line")
+
+        # ---------------------------------------------------------------- 7
+        self.heading("7. What was and was not proved")
+        self.note("Proved, for every input and every sequence of actions: the seven obligations "
+                  "in Todo.spec.dfy and what follows from them, including that an id is never "
+                  "reused. Not proved: that the specification is the right one. The engineer "
+                  "read it, with the readback's help. And not proved: the shell in app/Main.dfy, "
+                  "which the ledger sent to a person.")
         return not self.problems
 
     # ------------------------------------------------------------ finish
@@ -491,10 +565,12 @@ class Replay:
         shutil.copytree(self.root, dest, ignore=shutil.ignore_patterns(".git", ".mbp"))
 
     def markdown(self) -> str:
-        out = ["# Demo transcript: building the core of a todo app", "",
-               "Generated by `python3 demo/replay.py --markdown`. What the engineer and the agent say",
-               "is scripted. Every hook decision, checker result and ledger is real output from",
-               "that run.", ""]
+        checker = ("Dafny %s ran every check in it." % self.dafny_version if self.dafny else
+                   "Dafny was not installed for this run, so the checks read 'not checked'.")
+        out = ["# Demo transcript: building a todo app with merge-by-proof", "",
+               "Written by `python3 demo/replay.py --markdown`. What the engineer and the agent say",
+               "is scripted. Every hook decision, checker result, ledger and program output below",
+               "is what that run produced. " + checker, ""]
         for e in self.events:
             kind, text = e["kind"], e["text"]
             if kind == "heading":
@@ -535,13 +611,16 @@ class Replay:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--check", action="store_true")
-    parser.add_argument("--export")
-    parser.add_argument("--events")
-    parser.add_argument("--markdown")
+    parser.add_argument("--check", action="store_true",
+                        help="fail unless every step goes as the script expects")
+    parser.add_argument("--no-checker", action="store_true",
+                        help="hide Dafny, to see what the hooks do without a checker")
+    parser.add_argument("--export", metavar="DIR", help="write the finished project to DIR")
+    parser.add_argument("--events", metavar="FILE", help="also write the session as JSON")
+    parser.add_argument("--markdown", metavar="FILE", help="also write the session as Markdown")
     args = parser.parse_args()
 
-    replay = Replay(check=args.check)
+    replay = Replay(check=args.check, no_checker=args.no_checker)
     try:
         replay.play()
         if args.export:
@@ -555,8 +634,8 @@ def main() -> int:
         problems = list(replay.problems)
         committed = os.path.join(REPO, "demo", "todo-app")
         if args.check:
-            if not replay.dafny:
-                problems.append("--check needs dafny on PATH")
+            if not replay.dafny and not args.no_checker:
+                problems.append("--check needs dafny on PATH (--no-checker checks only the hooks)")
             if os.path.isdir(committed):
                 problems += replay.same_as(committed)
         print("\n" + "=" * WIDTH)
@@ -565,7 +644,8 @@ def main() -> int:
             for p in problems:
                 print("  - " + p)
             return 1 if args.check else 0
-        print("The replay went as scripted: %d events." % len(replay.events))
+        print("The replay went as scripted: %d events%s." % (
+            len(replay.events), "" if replay.dafny else ", with no checker to run"))
         return 0
     finally:
         replay.cleanup()

@@ -1,6 +1,6 @@
 # Readback: account ledger (Lean)
 
-spec-sha256: `8b65c3385aba20ee16f1f9c06b864e4d2a15cf03dee09a2994cc74e83aa8abb2`
+spec-sha256: `4923162e8e9603ce0c70b15b12ddf36280cfba97ce8e78c8825d81a0158e0e68`
 
 What `Spec.lean` says, in plain language. Every claim names what checks it.
 

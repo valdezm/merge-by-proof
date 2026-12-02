@@ -1,6 +1,6 @@
 # Readback: order lifecycle (Lean)
 
-spec-sha256: `a038358bd0129ee2e0cf6b78934de058dbcd8e1f4161648a526c3c478b4cd13a`
+spec-sha256: `2d4160db0cbc24b2516040b0b4d73be0f1c4b3a4037a90ecc5fe7b63e63198bb`
 
 What `Spec.lean` says, in plain language. The same specification as the Dafny example in
 `examples/dafny/order_lifecycle`. Every claim names what checks it.

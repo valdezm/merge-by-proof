@@ -20,8 +20,21 @@ jobs:
       - name: Replay the demo
         run: |
           mkdir -p probe-out
-          python3 demo/replay.py --events probe-out/events.json --markdown probe-out/demo.md --export probe-out/todo-app > probe-out/replay.txt 2>&1 || true
+          python3 demo/replay.py --check --events probe-out/events.json --markdown probe-out/demo.md --export probe-out/todo-app > probe-out/replay.txt 2>&1; echo "[exit=$?]" >> probe-out/replay.txt
           tail -12 probe-out/replay.txt
+      - name: Run the app directly, and see what it leaves behind
+        if: always()
+        run: |
+          out="$GITHUB_WORKSPACE/probe-out"
+          rm -rf /tmp/t && cp -r demo/todo-app /tmp/t && cd /tmp/t
+          git init -q . && git add -A && git -c user.name=p -c user.email=p@example.com commit -q -m x
+          (dafny run app/Main.dfy -- add "buy milk" add "call mum" remove 0 add "   " add "water plants" toggle 1; echo "[exit=$?]") > "$out/run-cs.txt" 2>&1 || true
+          git status --short --untracked-files=all > "$out/run-cs-status.txt"
+          (dafny run app/Main.dfy -- toggle x nonsense; echo "[exit=$?]") > "$out/run-bad.txt" 2>&1 || true
+          (dafny run app/Main.dfy; echo "[exit=$?]") > "$out/run-empty.txt" 2>&1 || true
+          (dafny run --target:py app/Main.dfy -- add "buy milk" toggle 0; echo "[exit=$?]") > "$out/run-py.txt" 2>&1 || true
+          git status --short --untracked-files=all > "$out/run-py-status.txt"
+          (dafny verify app/Main.dfy; echo "[exit=$?]") > "$out/verify-app.txt" 2>&1 || true
       - name: Commit outputs
         if: always()
         run: |

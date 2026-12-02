@@ -144,17 +144,13 @@ def module_hash(cfg: Config, m: Module) -> str:
 
 
 def spec_hash(cfg: Config, m: Module) -> str:
-    """Hash of a module's specification files, excluding the readback that describes them.
-
-    File names are taken relative to the module's root, so the hash does not change when the
-    project is moved or the module is listed by a config higher up the tree."""
+    """Hash of a module's specification files, excluding the readback that describes them."""
     h = hashlib.sha256()
     readback = m.under_root(m.readback) if m.readback else None
     for rel in cfg.files(m, "spec"):
         if rel == readback:
             continue
-        inside = os.path.relpath(rel, m.root).replace(os.sep, "/") if m.root else rel
-        h.update(b"\0" + inside.encode("utf-8") + b"\0")
+        h.update(b"\0" + rel.encode("utf-8") + b"\0")
         try:
             with open(cfg.abspath(rel), "rb") as fh:
                 h.update(hashlib.sha256(fh.read()).digest())

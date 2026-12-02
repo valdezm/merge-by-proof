@@ -1,6 +1,6 @@
 # Readback: binary search (Dafny)
 
-spec-sha256: `af1a7d720680f21afb971242e2036bd4de1bc7f38769f51d0cec1b55700ae6a6`
+spec-sha256: `90ad1818c935af83df1c3ee57a0fb85bf941f1ba072e28ef7aceb2d9a6662826`
 
 What `Search.spec.dfy` says, in plain language. Every claim names what checks it.
 

@@ -1,6 +1,6 @@
 # Readback: order lifecycle (Dafny)
 
-spec-sha256: `42d0dad4e0ba237908509e82f0955c5d1c96eefc922579123fbcaf6fd832270e`
+spec-sha256: `882383fea742c0262bdac243204bdc9287b2996af06b6454875233c38c3d2e62`
 
 What `Order.spec.dfy` says, in plain language. Every claim names the lemma that checks it.
 If a sentence here is not what you want, the specification is wrong, whatever the proofs say.
