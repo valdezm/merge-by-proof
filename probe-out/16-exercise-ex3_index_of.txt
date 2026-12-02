@@ -1,0 +1,19 @@
+$ dafny verify --show-snippets:false --extract-counterexample examples/dafny/exercises/ex3_index_of.dfy
+examples/dafny/exercises/ex3_index_of.dfy(23,2): Error: a postcondition could not be proved on this return path
+ Related counterexample:
+ WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples
+ Temporary variables to describe counterexamples: 
+ ghost var counterexampleLoopGuard0 : bool := false;
+ examples/dafny/exercises/ex3_index_of.dfy(12,0): initial state:
+ assume a != null && a.Length > 38 && 39 == a.Length && 11 == a[38] && 11 == key;
+ examples/dafny/exercises/ex3_index_of.dfy(13,12):
+ assume a != null && a.Length > 38 && 39 == a.Length && 11 == a[38] && 11 == key && 0 == i;
+ examples/dafny/exercises/ex3_index_of.dfy(14,2): after some loop iterations:
+ counterexampleLoopGuard0 := a != null && a.Length > 38 && 39 == a.Length && 11 == a[38] && 11 == key && 39 == i;
+ examples/dafny/exercises/ex3_index_of.dfy(23,11):
+ assume counterexampleLoopGuard0 ==> a != null && a.Length > 38 && 39 == a.Length && 11 == a[38] && 11 == key && -1 == index && 39 == i;
+ 
+examples/dafny/exercises/ex3_index_of.dfy(10,26): Related location: this is the postcondition that could not be proved
+
+Dafny program verifier finished with 1 verified, 1 error
+[exit=4]

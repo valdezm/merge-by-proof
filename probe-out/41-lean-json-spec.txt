@@ -1,0 +1,2 @@
+$ lake env lean --json MergeByProof/Orders/Spec.lean
+[exit=0]

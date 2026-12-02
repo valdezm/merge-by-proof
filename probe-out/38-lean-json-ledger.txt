@@ -1,0 +1,2 @@
+$ lake env lean --json MergeByProof/Ledger/Solution.lean
+[exit=0]

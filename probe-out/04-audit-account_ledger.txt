@@ -1,0 +1,5 @@
+$ dafny audit examples/dafny/account_ledger/Ledger.impl.dfy examples/dafny/account_ledger/Ledger.examples.dfy
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+[exit=0]

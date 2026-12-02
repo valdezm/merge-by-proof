@@ -1,0 +1,4 @@
+$ dafny verify --show-snippets:false examples/dafny/exercises/solutions/ex1_sum_to.dfy
+
+Dafny program verifier finished with 2 verified, 0 errors
+[exit=0]

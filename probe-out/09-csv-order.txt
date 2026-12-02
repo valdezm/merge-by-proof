@@ -1,0 +1,5 @@
+$ dafny verify --show-snippets:false --log-format csv;LogFileName=/home/runner/work/merge-by-proof/merge-by-proof/probe-out/order.csv examples/dafny/order_lifecycle/Order.impl.dfy examples/dafny/order_lifecycle/Order.examples.dfy
+
+Dafny program verifier finished with 23 verified, 0 errors
+Results File: /home/runner/work/merge-by-proof/merge-by-proof/probe-out/order.csv
+[exit=0]
