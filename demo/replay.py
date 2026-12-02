@@ -560,9 +560,16 @@ class Replay:
 
     # ------------------------------------------------------------ finish
 
+    def project_files(self):
+        """The files of the finished project: what git tracks once everything is merged."""
+        return [p for p in self.git("ls-files").split("\n") if p]
+
     def export(self, dest: str):
         shutil.rmtree(dest, ignore_errors=True)
-        shutil.copytree(self.root, dest, ignore=shutil.ignore_patterns(".git", ".mbp"))
+        for rel in self.project_files():
+            target = os.path.join(dest, rel)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copyfile(os.path.join(self.root, rel), target)
 
     def markdown(self) -> str:
         checker = ("Dafny %s ran every check in it." % self.dafny_version if self.dafny else
@@ -590,19 +597,22 @@ class Replay:
         return "\n".join(out).rstrip() + "\n"
 
     def same_as(self, committed: str):
+        """Differences between the project this replay built and the copy in demo/todo-app."""
         problems = []
-        for base, _dirs, files in os.walk(self.root):
-            if ".git" in base.split(os.sep) or ".mbp" in base.split(os.sep):
+        built = self.project_files()
+        for rel in built:
+            other = os.path.join(committed, rel)
+            if not os.path.exists(other):
+                problems.append("missing from demo/todo-app: " + rel)
                 continue
+            with open(os.path.join(self.root, rel), "rb") as a, open(other, "rb") as b:
+                if a.read() != b.read():
+                    problems.append("differs from demo/todo-app: " + rel)
+        for base, _dirs, files in os.walk(committed):
             for name in files:
-                rel = os.path.relpath(os.path.join(base, name), self.root)
-                other = os.path.join(committed, rel)
-                if not os.path.exists(other):
-                    problems.append("missing from demo/todo-app: " + rel)
-                    continue
-                with open(os.path.join(base, name), "rb") as a, open(other, "rb") as b:
-                    if a.read() != b.read():
-                        problems.append("differs from demo/todo-app: " + rel)
+                rel = os.path.relpath(os.path.join(base, name), committed).replace(os.sep, "/")
+                if rel not in built:
+                    problems.append("in demo/todo-app but not built by the replay: " + rel)
         return problems
 
     def cleanup(self):

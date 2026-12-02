@@ -1,2 +1,0 @@
-*** Error: Command-line argument '--output' is neither a recognized option nor a filename with a supported extension (.dfy, .cs, .dll).
-[exit=1]
