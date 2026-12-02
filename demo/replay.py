@@ -63,7 +63,7 @@ A todo app built with merge-by-proof: a proved core and a small shell around it.
 - `core/Todo.impl.dfy` is the reducer and the proof that it meets the specification.
 - `app/Main.dfy` is the command line. No proof covers it, so a person reviews it.
 
-    dafny run app/Main.dfy -- add "buy milk" add "call mum" toggle 0
+    dafny run --build build/todo app/Main.dfy -- add "buy milk" add "call mum" toggle 0
 
 This project was produced by `demo/replay.py` in the merge-by-proof repository. Run that script
 to watch it being built.
@@ -287,7 +287,7 @@ class Replay:
 
     def run_app(self, words: str):
         """The agent runs the app. Needs Dafny, so without it the step is only shown."""
-        command = "dafny run app/Main.dfy -- " + words
+        command = "dafny run --build build/todo app/Main.dfy -- " + words
         if self.dafny:
             return self.bash(command)[1]
         self.emit("tool", "Bash  %s" % command)
@@ -306,7 +306,7 @@ class Replay:
         with open(os.path.join(self.root, "README.md"), "w", encoding="utf-8") as fh:
             fh.write(README)
         with open(os.path.join(self.root, ".gitignore"), "w", encoding="utf-8") as fh:
-            fh.write(".mbp/\n")
+            fh.write(".mbp/\nbuild/\n")
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "Start the todo app")
         self.git("checkout", "-q", "-b", "todo-core")

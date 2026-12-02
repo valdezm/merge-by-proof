@@ -3,7 +3,7 @@
 // No specification covers this file. It turns words into actions, hands them to
 // the reducer in ../core, and prints the list. A person reviews it.
 //
-//   dafny run app/Main.dfy -- add "buy milk" add "call mum" toggle 0
+//   dafny run --build build/todo app/Main.dfy -- add "buy milk" add "call mum" toggle 0
 
 include "../core/Todo.impl.dfy"
 

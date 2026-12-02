@@ -1,4 +1,0 @@
-
-Dafny program verifier finished with 3 verified, 0 errors
-[x] 0  buy milk
-[exit=0]

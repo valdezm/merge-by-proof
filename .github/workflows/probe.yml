@@ -26,15 +26,16 @@ jobs:
         if: always()
         run: |
           out="$GITHUB_WORKSPACE/probe-out"
-          rm -rf /tmp/t && cp -r demo/todo-app /tmp/t && cd /tmp/t
-          git init -q . && git add -A && git -c user.name=p -c user.email=p@example.com commit -q -m x
-          (dafny run app/Main.dfy -- add "buy milk" add "call mum" remove 0 add "   " add "water plants" toggle 1; echo "[exit=$?]") > "$out/run-cs.txt" 2>&1 || true
-          git status --short --untracked-files=all > "$out/run-cs-status.txt"
-          (dafny run app/Main.dfy -- toggle x nonsense; echo "[exit=$?]") > "$out/run-bad.txt" 2>&1 || true
-          (dafny run app/Main.dfy; echo "[exit=$?]") > "$out/run-empty.txt" 2>&1 || true
-          (dafny run --target:py app/Main.dfy -- add "buy milk" toggle 0; echo "[exit=$?]") > "$out/run-py.txt" 2>&1 || true
-          git status --short --untracked-files=all > "$out/run-py-status.txt"
-          (dafny verify app/Main.dfy; echo "[exit=$?]") > "$out/verify-app.txt" 2>&1 || true
+          dafny run --help > "$out/run-help.txt" 2>&1 || true
+          try() {
+            name="$1"; shift
+            rm -rf /tmp/t && cp -r demo/todo-app /tmp/t && (cd /tmp/t && git init -q . && git add -A && git -c user.name=p -c user.email=p@example.com commit -q -m x)
+            (cd /tmp/t && "$@"; echo "[exit=$?]") > "$out/$name.txt" 2>&1 || true
+            (cd /tmp/t && git status --short --untracked-files=all --ignored) > "$out/$name-status.txt" 2>&1 || true
+          }
+          try run-build dafny run --build build/todo app/Main.dfy -- add "buy milk" add "call mum" remove 0 add "   " add "water plants" toggle 1
+          try run-output dafny run --output build/todo app/Main.dfy -- add "buy milk" toggle 0
+          try run-plain dafny run app/Main.dfy -- add "buy milk" toggle 0
       - name: Commit outputs
         if: always()
         run: |
