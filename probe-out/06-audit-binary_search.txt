@@ -1,5 +1,0 @@
-$ dafny audit examples/dafny/binary_search/Search.impl.dfy examples/dafny/binary_search/Search.examples.dfy
-Dafny auditor completed with 0 findings
-
-Dafny program verifier did not attempt verification
-[exit=0]

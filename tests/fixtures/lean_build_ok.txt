@@ -1,0 +1,17 @@
+$ lake build
+✔ [2/24] Built MergeByProof.Model (328ms)
+✔ [4/24] Built MergeByProof.Ledger.Spec (315ms)
+⚠ [6/24] Built MergeByProof.Ledger.Challenge (374ms)
+warning: MergeByProof/Ledger/Challenge.lean:12:4: declaration uses `sorry`
+warning: MergeByProof/Ledger/Challenge.lean:15:8: declaration uses `sorry`
+warning: MergeByProof/Ledger/Challenge.lean:18:4: declaration uses `sorry`
+warning: MergeByProof/Ledger/Challenge.lean:21:8: declaration uses `sorry`
+✔ [8/24] Built MergeByProof.TrafficLight (642ms)
+✔ [10/24] Built MergeByProof.Orders.Spec (747ms)
+✔ [12/24] Built MergeByProof.Ledger.Solution (847ms)
+⚠ [20/24] Built MergeByProof.Orders.Challenge (305ms)
+warning: MergeByProof/Orders/Challenge.lean:16:4: declaration uses `sorry`
+warning: MergeByProof/Orders/Challenge.lean:19:8: declaration uses `sorry`
+✔ [22/24] Built MergeByProof.Orders.Solution (1.3s)
+Build completed successfully (24 jobs).
+[exit=0]

@@ -1,0 +1,17 @@
+{
+  "name": "order-reducer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The order lifecycle as a reducer, checked by property tests. The tested rung of the ladder.",
+  "type": "module",
+  "scripts": {
+    "test": "tsc --noEmit && tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "fast-check": "^4.11.0",
+    "tsx": "^4.23.0",
+    "typescript": "^7.0.2"
+  }
+}

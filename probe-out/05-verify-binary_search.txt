@@ -1,4 +1,0 @@
-$ dafny verify --show-snippets:false examples/dafny/binary_search/Search.impl.dfy examples/dafny/binary_search/Search.examples.dfy
-
-Dafny program verifier finished with 6 verified, 0 errors
-[exit=0]

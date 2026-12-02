@@ -1,4 +1,0 @@
-$ dafny verify --show-snippets:false examples/dafny/account_ledger/Ledger.impl.dfy examples/dafny/account_ledger/Ledger.examples.dfy
-
-Dafny program verifier finished with 13 verified, 0 errors
-[exit=0]

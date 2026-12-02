@@ -1,2 +1,0 @@
-$ lake env lean --json MergeByProof/Model.lean
-[exit=0]

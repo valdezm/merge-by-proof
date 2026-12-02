@@ -1,5 +1,6 @@
 # merge-by-proof working files
 .mbp/
+mbp-ledger.md
 
 # Lean
 .lake/

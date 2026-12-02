@@ -1,7 +1,0 @@
-{
-  "challenge_module": "MergeByProof.Orders.Challenge",
-  "solution_module": "MergeByProof.Probe.CheatAxiom",
-  "theorem_names": ["MergeByProof.Orders.step_meets_spec"],
-  "definition_names": ["MergeByProof.Orders.step"],
-  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
-}

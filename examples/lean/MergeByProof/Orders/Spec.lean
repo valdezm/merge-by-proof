@@ -102,6 +102,15 @@ theorem legal_along_any_trace {step : Order → Action → Order} (h : Meets ste
   Machine.invariant_run (m := machine step total) (Inv := Inv)
     (fun a o ho => h.preserves_inv o a ho) (Order.new total) (new_legal total) actions
 
+/-- Pay in full, ship, deliver: every implementation must carry a new order through to
+delivered. -/
+theorem happy_path {step : Order → Action → Order} (h : Meets step) (total : Nat) :
+    (step (step (step (Order.new total) (.pay total)) .ship) .deliver).status = .delivered := by
+  have paid : (step (Order.new total) (.pay total)).status = .paid :=
+    h.pay_in_full (Order.new total) rfl
+  have shipped := h.ship_paid _ paid
+  exact h.deliver_shipped _ shipped
+
 /-- An order that has been shipped or delivered was paid in full and not refunded. -/
 theorem shipped_implies_paid {o : Order} (h : Inv o)
     (hs : o.status = .shipped ∨ o.status = .delivered) : o.paid = o.total ∧ o.refunded = 0 := by

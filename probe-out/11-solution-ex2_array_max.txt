@@ -1,4 +1,0 @@
-$ dafny verify --show-snippets:false examples/dafny/exercises/solutions/ex2_array_max.dfy
-
-Dafny program verifier finished with 2 verified, 0 errors
-[exit=0]

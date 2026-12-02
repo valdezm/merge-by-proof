@@ -1,0 +1,10 @@
+{
+  "name": "merge-by-proof",
+  "displayName": "Merge by Proof",
+  "version": "0.1.0",
+  "description": "Develop code against a formal specification with an engineer: the engineer owns the spec, the agent owns the code and proofs, and a checker referees. Hooks guard specifications, check every edit and stop a turn from ending with unverified work.",
+  "author": { "name": "valdezm", "url": "https://github.com/valdezm" },
+  "homepage": "https://github.com/valdezm/merge-by-proof",
+  "repository": "https://github.com/valdezm/merge-by-proof",
+  "keywords": ["formal-verification", "dafny", "lean", "hoare-logic", "specification", "hooks"]
+}

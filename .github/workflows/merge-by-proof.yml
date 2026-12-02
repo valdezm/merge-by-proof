@@ -1,0 +1,75 @@
+name: merge-by-proof
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mbp-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  toolkit:
+    name: Toolkit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests (parsers, hooks, ledger; no verifiers needed)
+        run: python3 -W error::ResourceWarning -m unittest discover -s tests -v
+      - name: Configuration files are valid JSON
+        run: |
+          for f in mbp.json .claude/settings.json .claude-plugin/marketplace.json \
+                   plugin/.claude-plugin/plugin.json plugin/hooks/hooks.json \
+                   examples/lean/comparator/*.json examples/lean/comparator/negative/*.json; do
+            python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$f"
+          done
+
+  verify:
+    name: Verify and ledger
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: merge-by-proof
+        id: mbp
+        uses: ./
+        env:
+          # On a push to the default branch, compare with the commit before the push.
+          MBP_BASE_REF: ${{ (github.event_name == 'push' && github.ref_name == github.event.repository.default_branch) && github.event.before || '' }}
+
+      - name: The checks reject every way of cheating we know
+        run: python3 tests/negative/run.py --show
+
+      - name: Exercises fail until solved, as they should
+        run: |
+          for f in examples/dafny/exercises/ex*.dfy; do
+            if dafny verify --show-snippets:false "$f" > /dev/null 2>&1; then
+              echo "::error file=$f::this exercise verifies as shipped, so there is nothing to solve"
+              exit 1
+            fi
+          done
+
+      - name: Comment the ledger on the pull request
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr comment "${{ github.event.pull_request.number }}" --body-file mbp-ledger.md --edit-last --create-if-none
+
+      - name: Verdict
+        if: always()
+        run: echo "merge-by-proof verdict is ${{ steps.mbp.outputs.verdict || 'unknown' }}"

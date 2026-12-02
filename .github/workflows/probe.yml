@@ -1,11 +1,11 @@
-name: probe
+name: demo-probe
 on:
   push:
     branches: ["claude/ci-probe"]
 permissions:
   contents: write
 jobs:
-  probe:
+  demo:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -14,25 +14,19 @@ jobs:
         run: |
           set -euo pipefail
           curl -sSfL -o /tmp/dafny.zip https://github.com/dafny-lang/dafny/releases/download/v4.11.0/dafny-4.11.0-x64-ubuntu-22.04.zip
+          echo "a46a9ff7cdd720f7955854c78e95df13f4cfe6b80691b05f8654fe19e8267179  /tmp/dafny.zip" | sha256sum --check --quiet
           unzip -q /tmp/dafny.zip -d "$HOME/tools"
           echo "$HOME/tools/dafny" >> "$GITHUB_PATH"
-      - name: Install elan
+      - name: Replay the demo
         run: |
-          set -euo pipefail
-          curl -sSfL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz -C /tmp
-          /tmp/elan-init -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Install bubblewrap
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-      - name: Run probes
-        run: bash probe/run.sh
+          mkdir -p probe-out
+          python3 demo/replay.py --events probe-out/events.json --markdown probe-out/demo.md --export probe-out/todo-app > probe-out/replay.txt 2>&1 || true
+          tail -12 probe-out/replay.txt
       - name: Commit outputs
         if: always()
         run: |
           git config user.name "probe-bot"
           git config user.email "probe-bot@users.noreply.github.com"
           git add -f probe-out
-          git commit -q -m "probe outputs [skip ci]" || true
+          git commit -q -m "demo replay outputs [skip ci]" || true
           git push

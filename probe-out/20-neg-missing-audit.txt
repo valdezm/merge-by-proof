@@ -1,9 +1,0 @@
-$ dafny audit probe/missing/Order.impl.dfy
-probe/missing/Order.spec.dfy(100,33): Warning: This ensures clause is part of a bodyless method. Add the {:axiom} attribute to it or the enclosing method to suppress this warning
-probe/missing/Order.impl.dfy(7,7): Related location: refining module
-probe/missing/Order.spec.dfy(98,8): Warning: ShipWorks: Ghost declaration has no body and has an ensures clause. Possible mitigation: Provide a body or add `{:axiom}`.
-probe/missing/Order.impl.dfy(7,7): Related location: refining module
-Dafny auditor completed with 1 findings
-
-Dafny program verifier did not attempt verification
-[exit=0]
