@@ -1,0 +1,26 @@
+# merge-by-proof working files
+.mbp/
+
+# Lean
+.lake/
+lake-packages/
+
+# Node
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Dafny build output
+*.dll
+*.runtimeconfig.json
+*-py/
+*-go/
+*-java/
+
+# Editors / OS
+.DS_Store
+.vscode/
+.idea/
