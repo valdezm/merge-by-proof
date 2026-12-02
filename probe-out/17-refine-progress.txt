@@ -1,0 +1,13 @@
+$ dafny verify --progress Symbol probe/refine.dfy
+Verified 0/9 symbols. Waiting for OrderSpec.Inv to verify.
+Verified 1/9 symbols. Waiting for OrderSpec.Step to verify.
+Verified 2/9 symbols. Waiting for OrderSpec.StepPreservesInv to verify.
+Verified 3/9 symbols. Waiting for OrderSpec.PayWorks to verify.
+Verified 4/9 symbols. Waiting for OrderImpl.Step to verify.
+Verified 5/9 symbols. Waiting for OrderImpl.StepPreservesInv to verify.
+Verified 6/9 symbols. Waiting for OrderImpl.PayWorks to verify.
+Verified 7/9 symbols. Waiting for MaxSpec.Max to verify.
+Verified 8/9 symbols. Waiting for MaxImpl.Max to verify.
+
+Dafny program verifier finished with 5 verified, 0 errors
+[exit=0]

@@ -1,0 +1,15 @@
+$ dafny verify --show-snippets:false probe/fail.dfy
+probe/fail.dfy(4,0): Error: a postcondition could not be proved on this return path
+probe/fail.dfy(3,12): Related location: this is the postcondition that could not be proved
+probe/fail.dfy(10,0): Error: a postcondition could not be proved on this return path
+probe/fail.dfy(9,12): Related location: this is the postcondition that could not be proved
+probe/fail.dfy(26,16): Error: this loop invariant could not be proved on entry
+ Related message: loop invariant violation
+probe/fail.dfy(26,16): Error: this invariant could not be proved to be maintained by the loop
+ Related message: loop invariant violation
+probe/fail.dfy(37,10): Error: a precondition for this call could not be proved
+probe/fail.dfy(33,13): Related location: this is the precondition that could not be proved
+probe/fail.dfy(40,2): Error: assertion might not hold
+
+Dafny program verifier finished with 2 verified, 6 errors
+[exit=4]

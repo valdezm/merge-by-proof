@@ -1,0 +1,35 @@
+$ lake env lean Probe.lean
+Probe.lean:26:15: error: unsolved goals
+case h_1
+o : Order
+h : o.status = Status.shipped → o.paid = o.total
+amount : Nat
+x✝ : Action
+a✝ : Nat
+heq✝ : amount = a✝
+⊢ (if o.status = Status.created ∧ a✝ = o.total then { status := Status.paid, total := o.total, paid := o.total }
+        else o).status =
+      Status.shipped →
+    (if o.status = Status.created ∧ a✝ = o.total then { status := Status.paid, total := o.total, paid := o.total }
+        else o).paid =
+      (if o.status = Status.created ∧ a✝ = o.total then { status := Status.paid, total := o.total, paid := o.total }
+        else o).total
+Probe.lean:29:9: error: unsolved goals
+case h_2
+o : Order
+h : o.status = Status.shipped → o.paid = o.total
+x✝ : Action
+⊢ (if o.status = Status.paid ∧ o.paid = o.total then { status := Status.shipped, total := o.total, paid := o.total }
+        else o).status =
+      Status.shipped →
+    (if o.status = Status.paid ∧ o.paid = o.total then { status := Status.shipped, total := o.total, paid := o.total }
+        else o).paid =
+      (if o.status = Status.paid ∧ o.paid = o.total then { status := Status.shipped, total := o.total, paid := o.total }
+        else o).total
+Probe.lean:40:8: warning: declaration uses `sorry`
+'Probe.step_preserves' depends on axioms: [sorryAx]
+'Probe.run_preserves' depends on axioms: [sorryAx]
+'Probe.t1' depends on axioms: [propext, Quot.sound]
+'Probe.t2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Probe.t3' depends on axioms: [sorryAx]
+[exit=1]

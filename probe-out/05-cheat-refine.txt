@@ -1,0 +1,8 @@
+$ dafny verify probe/cheat_refine.dfy
+probe/cheat_refine.dfy(11,15): Error: a refining method is not allowed to add preconditions
+   |
+11 |     requires x >= 1
+   |                ^^
+
+1 resolution/type errors detected in cheat_refine.dfy
+[exit=2]

@@ -1,0 +1,4 @@
+$ dafny verify probe/refine_dots.dfy
+
+Dafny program verifier finished with 2 verified, 0 errors
+[exit=0]

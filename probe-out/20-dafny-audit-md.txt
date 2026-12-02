@@ -1,0 +1,8 @@
+$ dafny audit --report-file probe-out/audit.md probe/cheat_assume.dfy probe/cheat_noimpl.dfy
+probe/cheat_noimpl.dfy(6,17): Warning: This ensures clause is part of a bodyless method. Add the {:axiom} attribute to it or the enclosing method to suppress this warning
+probe/cheat_assume.dfy(4,2): Warning: assume statement has no {:axiom} annotation
+probe/cheat_assume.dfy(9,23): Warning: The {:verify false} attribute should only be used during development. Consider using a bodyless method together with the {:axiom} attribute instead
+Dafny auditor completed with 5 findings
+
+Dafny program verifier did not attempt verification
+[exit=0]
