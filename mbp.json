@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "base_ref": "origin/main",
+  "spec_edits": "ask",
+  "eligible_tiers": [
+    "proved"
+  ],
+  "review_exempt": [],
+  "learner_owned": [
+    "examples/dafny/exercises/ex*.dfy"
+  ],
+  "lean": {
+    "sandbox": "auto"
+  },
+  "trusted": [
+    {
+      "what": "the Dafny verifier and the Z3 solver it drives",
+      "why": "A bug in either could accept a false claim. Pinned to one version in CI."
+    },
+    {
+      "what": "the Lean kernel",
+      "why": "Small and independently reimplemented. `lake comparator --paranoid` re-checks with other kernels."
+    }
+  ],
+  "modules": [
+    {
+      "name": "dafny/order-lifecycle",
+      "verifier": "dafny",
+      "root": "examples/dafny/order_lifecycle",
+      "spec": [
+        "Order.spec.dfy",
+        "Order.examples.dfy"
+      ],
+      "impl": [
+        "Order.impl.dfy"
+      ],
+      "readback": "READBACK.md"
+    },
+    {
+      "name": "dafny/account-ledger",
+      "verifier": "dafny",
+      "root": "examples/dafny/account_ledger",
+      "spec": [
+        "Ledger.spec.dfy",
+        "Ledger.examples.dfy"
+      ],
+      "impl": [
+        "Ledger.impl.dfy"
+      ],
+      "readback": "READBACK.md"
+    },
+    {
+      "name": "dafny/binary-search",
+      "verifier": "dafny",
+      "root": "examples/dafny/binary_search",
+      "spec": [
+        "Search.spec.dfy",
+        "Search.examples.dfy"
+      ],
+      "impl": [
+        "Search.impl.dfy"
+      ],
+      "readback": "READBACK.md"
+    },
+    {
+      "name": "dafny/traffic-light",
+      "verifier": "dafny",
+      "root": "examples/dafny/traffic_light",
+      "spec": [
+        "Traffic.spec.dfy",
+        "Traffic.examples.dfy"
+      ],
+      "impl": [
+        "Traffic.impl.dfy"
+      ],
+      "readback": "READBACK.md"
+    },
+    {
+      "name": "dafny/exercise-solutions",
+      "verifier": "dafny",
+      "root": "examples/dafny/exercises/solutions",
+      "spec": [
+        "*.dfy"
+      ],
+      "separate": true
+    },
+    {
+      "name": "lean/model",
+      "verifier": "lean",
+      "root": "examples/lean",
+      "spec": [
+        "MergeByProof/Model.lean"
+      ],
+      "theorems": [
+        "MergeByProof.Machine.invariant_run",
+        "MergeByProof.Machine.reachable",
+        "MergeByProof.Machine.accepts_iff_triple",
+        "MergeByProof.Triple.seq",
+        "MergeByProof.Triple.consequence"
+      ]
+    },
+    {
+      "name": "lean/traffic-light",
+      "verifier": "lean",
+      "root": "examples/lean",
+      "spec": [
+        "MergeByProof/TrafficLight.lean"
+      ],
+      "theorems": [
+        "MergeByProof.TrafficLight.always_safe",
+        "MergeByProof.TrafficLight.tick_safe",
+        "MergeByProof.TrafficLight.green_goes_through_yellow",
+        "MergeByProof.TrafficLight.everyone_gets_a_green",
+        "MergeByProof.TrafficLight.cycle"
+      ]
+    },
+    {
+      "name": "lean/orders",
+      "verifier": "lean",
+      "root": "examples/lean",
+      "spec": [
+        "MergeByProof/Orders/Spec.lean",
+        "MergeByProof/Orders/Challenge.lean",
+        "MergeByProof/Orders/Examples.lean"
+      ],
+      "impl": [
+        "MergeByProof/Orders/Solution.lean"
+      ],
+      "comparator": "comparator/orders.json",
+      "readback": "MergeByProof/Orders/READBACK.md"
+    },
+    {
+      "name": "lean/ledger",
+      "verifier": "lean",
+      "root": "examples/lean",
+      "spec": [
+        "MergeByProof/Ledger/Spec.lean",
+        "MergeByProof/Ledger/Challenge.lean",
+        "MergeByProof/Ledger/Examples.lean"
+      ],
+      "impl": [
+        "MergeByProof/Ledger/Solution.lean"
+      ],
+      "comparator": "comparator/ledger.json",
+      "readback": "MergeByProof/Ledger/READBACK.md"
+    },
+    {
+      "name": "ts/order-reducer",
+      "verifier": "command",
+      "tier": "tested",
+      "root": "examples/property/order-reducer",
+      "spec": [
+        "src/spec.ts",
+        "test/properties.test.ts"
+      ],
+      "impl": [
+        "src/reducer.ts"
+      ],
+      "command": [
+        "npm",
+        "test",
+        "--silent"
+      ],
+      "setup": [
+        "npm",
+        "ci",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "setup_marker": "node_modules",
+      "fast": true
+    }
+  ]
+}

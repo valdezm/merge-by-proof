@@ -1,0 +1,13 @@
+{
+  "challenge_module": "MergeByProof.Ledger.Challenge",
+  "solution_module": "MergeByProof.Ledger.Solution",
+  "theorem_names": [
+    "MergeByProof.Ledger.transfer_meets_spec",
+    "MergeByProof.Ledger.totalLoop_correct"
+  ],
+  "definition_names": [
+    "MergeByProof.Ledger.transfer",
+    "MergeByProof.Ledger.totalLoop"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

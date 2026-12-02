@@ -1,0 +1,7 @@
+$ dafny verify --show-snippets:false probe/missing/Order.impl.dfy probe/missing/Order.examples.dfy
+probe/missing/Order.spec.dfy(100,33): Warning: This ensures clause is part of a bodyless method. Add the {:axiom} attribute to it or the enclosing method to suppress this warning
+probe/missing/Order.impl.dfy(7,7): Related location: refining module
+
+Dafny program verifier finished with 22 verified, 0 errors
+Compilation failed because warnings were found and --allow-warnings is false
+[exit=2]

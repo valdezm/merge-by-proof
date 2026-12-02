@@ -1,0 +1,65 @@
+$ dafny verify --show-snippets:false --extract-counterexample probe/fail.dfy
+probe/fail.dfy(4,0): Error: a postcondition could not be proved on this return path
+ Related counterexample:
+ WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples
+ probe/fail.dfy(4,0): initial state:
+ assume -1 == x;
+ probe/fail.dfy(5,38):
+ assume -1 == x && -1 == y;
+ 
+probe/fail.dfy(3,12): Related location: this is the postcondition that could not be proved
+probe/fail.dfy(10,0): Error: a postcondition could not be proved on this return path
+ Related counterexample:
+ WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples
+ Temporary variables to describe counterexamples: 
+ ghost var counterexampleLoopGuard0 : bool := false;
+ probe/fail.dfy(10,0): initial state:
+ assume 0 == n;
+ probe/fail.dfy(11,8):
+ assume 0 == n && 0 == s;
+ probe/fail.dfy(12,12):
+ assume 0 == n && 0 == s && 0 == i;
+ probe/fail.dfy(13,2): after some loop iterations:
+ counterexampleLoopGuard0 := 0 == n && 0 == i && 1 == s;
+ 
+probe/fail.dfy(9,12): Related location: this is the postcondition that could not be proved
+probe/fail.dfy(26,16): Error: this loop invariant could not be proved on entry
+ Related message: loop invariant violation
+ Related counterexample:
+ WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples
+ probe/fail.dfy(23,0): initial state:
+ assume 0 == n;
+ probe/fail.dfy(24,8):
+ assume 0 == n && 0 == r;
+ 
+probe/fail.dfy(26,16): Error: this invariant could not be proved to be maintained by the loop
+ Related message: loop invariant violation
+ Related counterexample:
+ WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples
+ Temporary variables to describe counterexamples: 
+ ghost var counterexampleLoopGuard0 : bool := false;
+ probe/fail.dfy(23,0): initial state:
+ assume 1 == n;
+ probe/fail.dfy(24,8):
+ assume 1 == n && 1 == r;
+ probe/fail.dfy(25,2): after some loop iterations:
+ counterexampleLoopGuard0 := 1 == n && 1 == r;
+ probe/fail.dfy(28,14):
+ assume counterexampleLoopGuard0 ==> 1 == n && 0 == r;
+ 
+probe/fail.dfy(37,10): Error: a precondition for this call could not be proved
+ Related counterexample:
+ WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples
+ probe/fail.dfy(37,0): initial state:
+ assume 0 == b;
+ 
+probe/fail.dfy(33,13): Related location: this is the precondition that could not be proved
+probe/fail.dfy(40,2): Error: assertion might not hold
+ Related counterexample:
+ WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples
+ probe/fail.dfy(40,0): initial state:
+ assume 0 == x;
+ 
+
+Dafny program verifier finished with 2 verified, 6 errors
+[exit=4]

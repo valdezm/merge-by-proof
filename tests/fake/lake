@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Stand-in for lake in tests: replays output captured from the real tool."""
+import os
+import sys
+
+
+def replay(path):
+    lines = open(path, encoding="utf-8").read().rstrip("\n").split("\n")
+    code = 0
+    if lines and lines[-1].startswith("[exit="):
+        code = int(lines.pop()[len("[exit="):-1])
+    if lines and lines[0].startswith("$ "):
+        lines.pop(0)
+    sys.stdout.write("\n".join(lines) + "\n")
+    sys.exit(code)
+
+
+args = sys.argv[1:]
+if args[:1] == ["--version"]:
+    print("Lake version 5.0.0-fake (Lean version 4.36.0)")
+    sys.exit(0)
+if args[:1] == ["comparator"]:
+    if "--inadvisably-no-sandbox" in args and os.environ.get("FAKE_LAKE_COMPARATOR_NOSANDBOX"):
+        replay(os.environ["FAKE_LAKE_COMPARATOR_NOSANDBOX"])
+    replay(os.environ["FAKE_LAKE_COMPARATOR"])
+if args[:1] == ["build"]:
+    replay(os.environ["FAKE_LAKE_BUILD"])
+if args[:2] == ["env", "lean"]:
+    if os.environ.get("FAKE_LAKE_AXIOMS"):
+        sys.stdout.write(os.environ["FAKE_LAKE_AXIOMS"] + "\n")
+    sys.exit(0)
+sys.exit(2)

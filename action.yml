@@ -1,0 +1,96 @@
+name: merge-by-proof
+description: >
+  Verify every module in mbp.json from a clean checkout and report whether the change may merge
+  without a person reviewing the code. Installs pinned Dafny and Lean toolchains.
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  dafny-url:
+    description: Dafny release archive to install. Leave empty to skip Dafny.
+    default: https://github.com/dafny-lang/dafny/releases/download/v4.11.0/dafny-4.11.0-x64-ubuntu-22.04.zip
+  dafny-sha256:
+    description: Expected SHA-256 of the Dafny archive. The install fails on a mismatch.
+    default: a46a9ff7cdd720f7955854c78e95df13f4cfe6b80691b05f8654fe19e8267179
+  lean:
+    description: Install elan so that each Lean project's lean-toolchain file selects the compiler. "true" or "false".
+    default: "true"
+  lean-sandbox:
+    description: >
+      "require" runs the Lean judge inside its bubblewrap sandbox and fails if it cannot.
+      "auto" falls back to no sandbox. "off" never sandboxes.
+    default: require
+  base:
+    description: Branch or commit to compare with. Defaults to the pull request base, then mbp.json.
+    default: ""
+  require-eligible:
+    description: Fail the step unless the verdict is "eligible". Use on a branch that auto-merges.
+    default: "false"
+  ledger-file:
+    description: Where to write the Markdown ledger.
+    default: mbp-ledger.md
+
+outputs:
+  verdict:
+    description: eligible, review-required, blocked or unverified.
+    value: ${{ steps.ledger.outputs.verdict }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install Dafny
+      if: inputs.dafny-url != ''
+      shell: bash
+      env:
+        DAFNY_URL: ${{ inputs.dafny-url }}
+        DAFNY_SHA256: ${{ inputs.dafny-sha256 }}
+      run: |
+        set -euo pipefail
+        curl -sSfL --retry 3 -o "$RUNNER_TEMP/dafny.zip" "$DAFNY_URL"
+        if [ -n "$DAFNY_SHA256" ]; then
+          echo "$DAFNY_SHA256  $RUNNER_TEMP/dafny.zip" | sha256sum --check --quiet
+        fi
+        unzip -q "$RUNNER_TEMP/dafny.zip" -d "$RUNNER_TEMP/dafny-install"
+        echo "$RUNNER_TEMP/dafny-install/dafny" >> "$GITHUB_PATH"
+
+    - name: Install elan
+      if: inputs.lean == 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        curl -sSfL --retry 3 https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz \
+          | tar xz -C "$RUNNER_TEMP"
+        "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+        echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+    - name: Enable the Lean judge's sandbox
+      if: inputs.lean == 'true' && inputs.lean-sandbox != 'off'
+      shell: bash
+      run: |
+        set -euo pipefail
+        if ! command -v bwrap >/dev/null; then
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+        fi
+        # Ubuntu 24.04 runners restrict unprivileged user namespaces, which bubblewrap needs.
+        sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+    - name: Check the setup
+      shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/plugin/bin/mbp" doctor
+
+    - name: Verify and write the ledger
+      id: ledger
+      shell: bash
+      env:
+        MBP_LEAN_SANDBOX: ${{ inputs.lean-sandbox }}
+        MBP_BASE_ARG: ${{ inputs.base }}
+        MBP_REQUIRE_ELIGIBLE: ${{ inputs.require-eligible }}
+        MBP_LEDGER_FILE: ${{ inputs.ledger-file }}
+      run: |
+        set -uo pipefail
+        args=(ledger --output "$MBP_LEDGER_FILE")
+        if [ -n "$MBP_BASE_ARG" ]; then args+=(--base "$MBP_BASE_ARG"); fi
+        if [ "$MBP_REQUIRE_ELIGIBLE" = "true" ]; then args+=(--require-eligible); fi
+        python3 "$GITHUB_ACTION_PATH/plugin/bin/mbp" "${args[@]}"

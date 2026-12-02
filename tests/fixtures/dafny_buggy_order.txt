@@ -1,0 +1,20 @@
+$ dafny verify --show-snippets:false --extract-counterexample probe/buggy/Order.impl.dfy
+probe/buggy/Order.impl.dfy(30,46): Error: a postcondition could not be proved on this return path
+ Related counterexample:
+ WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples
+ probe/buggy/Order.impl.dfy(30,46): initial state:
+ assume OrderImpl.Order.Order(0, 0, OrderImpl.Status.Created, 1) == o && OrderImpl.Action.Ship == a;
+ 
+probe/buggy/Order.spec.dfy(75,15): Related location: this is the postcondition that could not be proved
+probe/buggy/Order.spec.dfy(58,58): Related location: this proposition could not be proved
+probe/buggy/Order.impl.dfy(7,7): Related location: refining module
+probe/buggy/Order.impl.dfy(34,46): Error: a postcondition could not be proved on this return path
+ Related counterexample:
+ WARNING: the following counterexample may be inconsistent or invalid. See dafny.org/dafny/DafnyRef/DafnyRef#sec-counterexamples
+ probe/buggy/Order.impl.dfy(34,46): initial state:
+ assume OrderImpl.Order.Order(8855, 2437, OrderImpl.Status.Created, 1796) == o && OrderImpl.Action.Ship == a;
+ 
+probe/buggy/Order.spec.dfy(83,28): Related location: this is the postcondition that could not be proved
+
+Dafny program verifier finished with 6 verified, 2 errors
+[exit=4]

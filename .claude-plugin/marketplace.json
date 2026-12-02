@@ -1,0 +1,14 @@
+{
+  "name": "merge-by-proof",
+  "description": "Tools for developing code that merges because it is proved against a specification.",
+  "owner": { "name": "valdezm", "url": "https://github.com/valdezm" },
+  "plugins": [
+    {
+      "name": "merge-by-proof",
+      "source": "./plugin",
+      "description": "Spec-guarding hooks, a per-edit verification loop, a trust ledger and teaching skills for Dafny, Lean and property-tested code.",
+      "category": "verification",
+      "tags": ["dafny", "lean", "formal-verification", "hooks"]
+    }
+  ]
+}

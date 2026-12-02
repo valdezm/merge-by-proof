@@ -1,0 +1,19 @@
+$ lake env lean Fail.lean
+Fail.lean:1:44: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≥ 0
+where
+ a := ↑n
+Fail.lean:2:34: error: Tactic `decide` proved that the proposition
+  3 + 4 = 8
+is false
+Fail.lean:3:64: error: unsolved goals
+case right
+a b : Nat
+h : a ≤ b
+⊢ b ≤ a
+Fail.lean:7:2: error: Tactic `native_decide` evaluated that the proposition
+  False
+is false
+'uses_cheat' depends on axioms: [cheat]
+[exit=1]

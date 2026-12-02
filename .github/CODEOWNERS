@@ -1,0 +1,30 @@
+# Specifications, readbacks and everything that decides what gets checked need a named person's
+# approval. The hooks ask; this file is what makes the answer binding.
+#
+# Replace @valdezm with the people who own each specification.
+
+# What gets checked, and how
+/mbp.json                               @valdezm
+/action.yml                             @valdezm
+/.github/                               @valdezm
+/.claude/                               @valdezm
+/plugin/hooks/                          @valdezm
+/plugin/lib/                            @valdezm
+/plugin/bin/                            @valdezm
+
+# Specifications, examples and readbacks
+*.spec.dfy                              @valdezm
+*.examples.dfy                          @valdezm
+READBACK.md                             @valdezm
+/examples/lean/MergeByProof/**/Spec.lean        @valdezm
+/examples/lean/MergeByProof/**/Challenge.lean   @valdezm
+/examples/lean/MergeByProof/**/Examples.lean    @valdezm
+/examples/lean/MergeByProof/Model.lean          @valdezm
+/examples/lean/MergeByProof/TrafficLight.lean   @valdezm
+/examples/lean/comparator/              @valdezm
+/examples/lean/lean-toolchain           @valdezm
+/examples/lean/lakefile.toml            @valdezm
+/examples/lean/lake-manifest.json       @valdezm
+/examples/property/order-reducer/src/spec.ts    @valdezm
+/examples/property/order-reducer/test/          @valdezm
+/examples/dafny/exercises/              @valdezm

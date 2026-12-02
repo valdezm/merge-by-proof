@@ -1,0 +1,11 @@
+$ dafny audit probe/cheat_assume.dfy
+probe/cheat_assume.dfy(4,2): Warning: assume statement has no {:axiom} annotation
+probe/cheat_assume.dfy(9,23): Warning: The {:verify false} attribute should only be used during development. Consider using a bodyless method together with the {:axiom} attribute instead
+probe/cheat_assume.dfy(4,2): Warning: A: Definition has `assume` statement in body. Possible mitigation: Replace with `assert` and prove or add `{:axiom}`.
+probe/cheat_assume.dfy(6,15): Warning: B: Declaration has explicit `{:axiom}` attribute. Possible mitigation: Provide a proof or test.
+probe/cheat_assume.dfy(9,23): Warning: C: Declaration has `{:verify false}` attribute. Possible mitigation: Remove `{:verify false}` attribute and prove if possible.
+probe/cheat_assume.dfy(13,7): Warning: D: Method may not terminate (uses `decreases *`). Possible mitigation: Provide a valid `decreases` clause.
+Dafny auditor completed with 4 findings
+
+Dafny program verifier did not attempt verification
+[exit=0]
